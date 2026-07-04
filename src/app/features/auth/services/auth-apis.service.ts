@@ -53,4 +53,10 @@ export class AuthAPIsService {
       email,
     });
   }
+
+  resetPassword(password: string): Observable<void> {
+    return this.http.put<void>(environment.apiUrl + '/auth/v1/user', {
+      password: password,
+    });
+  }
 }

@@ -3,7 +3,7 @@ import { AuthService } from '../../features/auth/services/auth-service.service';
 import { inject } from '@angular/core';
 import { AUTH_CONSTANTS } from '../../core/constants/auth.constants';
 
-export const isLoggedInGuard: CanActivateFn = (route, state) => {
+export const isLoggedInGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 

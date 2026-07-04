@@ -1,12 +1,139 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { AuthAPIsService } from '../../services/auth-apis.service';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { AuthService } from '../../services/auth-service.service';
+import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs/internal/operators/finalize';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './reset-password.component.html',
-  styleUrl: './reset-password.component.scss'
+  styleUrl: './reset-password.component.scss',
 })
-export class ResetPasswordComponent {
+export class ResetPasswordComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly authAPIsService = inject(AuthAPIsService);
+  private readonly fb = inject(FormBuilder).nonNullable;
+  isValidLink = signal(true);
+  loading = signal(false);
+  successMessage = signal('');
+  errorMessage = signal('');
+  ngOnInit() {
+    const token = this.authService.getRecoveryToken();
 
+    if (!token) {
+      this.isValidLink.set(false);
+    }
+  }
+
+  authForm = this.fb.group(
+    {
+      password: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.maxLength(64),
+          Validators.pattern(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[^\s]{8,64}$/,
+          ),
+        ],
+      ],
+      confirmPassword: ['', [Validators.required]],
+    },
+    { validators: this.checkPasswordValidators },
+  );
+
+  get passwordValue(): string {
+    return this.getControl('password')?.value ?? '';
+  }
+
+  passwordRules = [
+    {
+      label: '8-64 characters',
+      test: (v: string) => v.length >= 8 && v.length <= 64,
+    },
+    {
+      label: 'Uppercase letter',
+      test: (v: string) => /[A-Z]/.test(v),
+    },
+    {
+      label: 'Lowercase letter',
+      test: (v: string) => /[a-z]/.test(v),
+    },
+
+    {
+      label: 'One digit',
+      test: (v: string) => /\d/.test(v),
+    },
+    {
+      label: 'Special character',
+      test: (v: string) => /[!@#$%^&*]/.test(v),
+    },
+  ];
+
+  getControl(controlName: string) {
+    return this.authForm.get(controlName);
+  }
+  checkPasswordValidators(control: AbstractControl) {
+    return control.get('password')?.value ==
+      control.get('confirmPassword')?.value
+      ? null
+      : {
+          mismatch: true,
+        };
+  }
+  onSubmit() {
+    this.successMessage.set('');
+    this.errorMessage.set('');
+
+    if (this.authForm.invalid) {
+      this.authForm.markAllAsTouched();
+      return;
+    }
+
+    const token = this.authService.getRecoveryToken();
+
+    if (!token) {
+      this.errorMessage.set('Invalid or expired reset link.');
+      return;
+    }
+
+    const { password } = this.authForm.getRawValue();
+
+    this.loading.set(true);
+
+    this.authAPIsService
+      .resetPassword(password)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: () => {
+          this.successMessage.set(
+            'Your password has been updated successfully. You can now log in',
+          );
+
+          this.authService.clearRecoveryToken();
+
+          setTimeout(() => {
+            this.router.navigate(['/login']);
+          }, 3000);
+        },
+
+        error: (err) => {
+          if (err.status === 0) {
+            this.errorMessage.set('Please try again later.');
+          } else {
+            this.errorMessage.set('Invalid or expired reset link.');
+          }
+        },
+      });
+  }
 }
