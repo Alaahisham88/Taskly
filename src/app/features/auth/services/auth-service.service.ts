@@ -83,16 +83,16 @@ export class AuthService {
   }
 
   setRecoveryToken(token: string) {
-  this.sessionStorage.setItem('recovery_token', token);
-}
+    this.sessionStorage.setItem('recovery_token', token);
+  }
 
-getRecoveryToken() {
-  return this.sessionStorage.getItem('recovery_token');
-}
+  getRecoveryToken() {
+    return this.sessionStorage.getItem('recovery_token');
+  }
 
-clearRecoveryToken() {
-  this.sessionStorage.removeItem('recovery_token');
-}
+  clearRecoveryToken() {
+    this.sessionStorage.removeItem('recovery_token');
+  }
 
   clearSession() {
     this.localStorage.removeItem(AUTH_CONSTANTS.STORAGE_KEYS.SESSION);

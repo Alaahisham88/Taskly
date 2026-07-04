@@ -29,6 +29,7 @@ export class ResetPasswordComponent implements OnInit {
   ngOnInit() {
     const token = this.authService.getRecoveryToken();
 
+    console.log('Recovery token:', token);
     if (!token) {
       this.isValidLink.set(false);
     }
