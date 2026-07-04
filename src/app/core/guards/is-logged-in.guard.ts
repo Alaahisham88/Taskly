@@ -7,6 +7,13 @@ export const isLoggedInGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
+  const hash = window.location.hash;
+  const params = new URLSearchParams(hash.substring(1));
+
+  if (params.get('type') === 'recovery') {
+    return true;
+  }
+
   if (authService.isAuthenticated()) {
     router.navigate([AUTH_CONSTANTS.ROUTES.PROJECTS]);
     return false;

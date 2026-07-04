@@ -47,4 +47,10 @@ export class AuthAPIsService {
   getUserData(): Observable<User> {
     return this.http.get<User>(environment.apiUrl + '/auth/v1/user');
   }
+
+  recoverPassword(email: string): Observable<void> {
+    return this.http.post<void>(environment.apiUrl + '/auth/v1/recover', {
+      email,
+    });
+  }
 }

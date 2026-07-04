@@ -104,7 +104,7 @@ export class SignUpComponent {
 
       this.authAPIsService.signUp(signUpData).subscribe({
         next: (res) => {
-          this.authService.saveSession(res as LogInResponse);
+          this.authService.saveInitialSession(res as LogInResponse, false);
           this.router.navigate([AUTH_CONSTANTS.ROUTES.PROJECTS]);
         },
         error: (error) => {

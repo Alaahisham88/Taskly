@@ -15,20 +15,40 @@ export class AuthService {
   private readonly localStorage = inject(LocalStorageService);
   private readonly sessionStorage = inject(SessionStorageService);
 
-  saveSession(session: LogInResponse, rememberMe = false) {
+  saveInitialSession(session: LogInResponse, rememberMe: boolean) {
+    this.clearSession();
+
     const storage = rememberMe ? this.localStorage : this.sessionStorage;
 
     storage.setItem(
       AUTH_CONSTANTS.STORAGE_KEYS.SESSION,
       JSON.stringify(session),
     );
+
+    this.currentUser.set(session.user);
+  }
+
+  private getStorage() {
+    return this.localStorage.getItem(AUTH_CONSTANTS.STORAGE_KEYS.SESSION)
+      ? this.localStorage
+      : this.sessionStorage;
+  }
+
+  updateSession(session: LogInResponse) {
+    const storage = this.getStorage();
+
+    storage.setItem(
+      AUTH_CONSTANTS.STORAGE_KEYS.SESSION,
+      JSON.stringify(session),
+    );
+
     this.currentUser.set(session.user);
   }
 
   getSession(): LogInResponse | null {
-    const session =
-      this.localStorage.getItem(AUTH_CONSTANTS.STORAGE_KEYS.SESSION) ??
-      this.sessionStorage.getItem(AUTH_CONSTANTS.STORAGE_KEYS.SESSION);
+    const storage = this.getStorage();
+
+    const session = storage.getItem(AUTH_CONSTANTS.STORAGE_KEYS.SESSION);
 
     if (!session) {
       return null;
@@ -60,6 +80,18 @@ export class AuthService {
     if (session?.user) {
       this.currentUser.set(session.user);
     }
+  }
+
+  setRecoveryToken(token: string) {
+    sessionStorage.setItem('recovery_token', token);
+  }
+
+  getRecoveryToken() {
+    return sessionStorage.getItem('recovery_token');
+  }
+
+  clearRecoveryToken() {
+    sessionStorage.removeItem('recovery_token');
   }
 
   clearSession() {

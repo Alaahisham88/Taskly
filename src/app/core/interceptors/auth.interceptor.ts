@@ -1,10 +1,9 @@
-import { HttpInterceptorFn } from '@angular/common/http';
-import { AuthService } from '../../features/auth/services/auth-service.service';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { environment } from '../../../environments/environment.development';
 import { catchError, switchMap, throwError } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
+import { environment } from '../../../environments/environment.development';
 import { AuthAPIsService } from '../../features/auth/services/auth-apis.service';
+import { AuthService } from '../../features/auth/services/auth-service.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
@@ -28,9 +27,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 403 && error.error?.error_code === 'bad_jwt') {
+      if (error.status === 403) {
+        console.log('ERROR CODE:', error.error?.error_code);
+        console.log('SESSION:', authService.getSession());
+
         const session = authService.getSession();
         const refreshToken = session?.refresh_token;
+
+        console.log('REFRESH TOKEN:', refreshToken);
+
         if (!refreshToken) {
           return throwError(() => error);
         }
@@ -41,10 +46,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           })
           .pipe(
             switchMap((response) => {
-              console.log('Refresh Success', response);
-
-              authService.saveSession(response);
-              console.log('Saved Token:', authService.getToken());
+              authService.updateSession(response);
               const newReq = req.clone({
                 setHeaders: {
                   apikey: environment.supabasekey,

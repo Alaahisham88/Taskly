@@ -23,6 +23,22 @@ export const authRoutes: Routes = [
           ),
         title: 'Login',
       },
+      {
+        path: 'forgot-password',
+        loadComponent: () =>
+          import('./pages/forget-password/forget-password.component').then(
+            (c) => c.ForgetPasswordComponent,
+          ),
+        title: 'Forgot Password',
+      },
+      {
+        path: 'reset-password',
+        loadComponent: () =>
+          import('./pages/reset-password/reset-password.component').then(
+            (c) => c.ResetPasswordComponent,
+          ),
+        title: 'Reset Password',
+      },
     ],
   },
 ];
