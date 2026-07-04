@@ -113,7 +113,7 @@ export class ResetPasswordComponent implements OnInit {
     this.loading.set(true);
 
     this.authAPIsService
-      .resetPassword(password)
+      .resetPassword(password as string, token)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => {

@@ -54,9 +54,17 @@ export class AuthAPIsService {
     });
   }
 
-  resetPassword(password: string): Observable<void> {
-    return this.http.put<void>(environment.apiUrl + '/auth/v1/user', {
-      password: password,
-    });
+  resetPassword(password: string, token: string): Observable<void> {
+    return this.http.put<void>(
+      environment.apiUrl + '/auth/v1/user',
+      {
+        password,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
   }
 }

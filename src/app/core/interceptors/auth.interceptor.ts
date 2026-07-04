@@ -10,13 +10,21 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authApi = inject(AuthAPIsService);
   const token = authService.getToken();
 
-  if (token) {
-    req = req.clone({
-      setHeaders: {
-        apikey: environment.supabasekey,
-        Authorization: `Bearer ${token}`,
-      },
-    });
+  if (!req.headers.has('Authorization')) {
+    if (token) {
+      req = req.clone({
+        setHeaders: {
+          apikey: environment.supabasekey,
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    } else {
+      req = req.clone({
+        setHeaders: {
+          apikey: environment.supabasekey,
+        },
+      });
+    }
   } else {
     req = req.clone({
       setHeaders: {
