@@ -105,7 +105,7 @@ export class SignUpComponent {
       this.authAPIsService.signUp(signUpData).subscribe({
         next: (res) => {
           this.authService.saveInitialSession(res as LogInResponse, false);
-          this.router.navigate([AUTH_CONSTANTS.ROUTES.PROJECTS]);
+          this.router.navigate([AUTH_CONSTANTS.ROUTES.PROJECT]);
         },
         error: (error) => {
           console.error('Sign up error:', error);

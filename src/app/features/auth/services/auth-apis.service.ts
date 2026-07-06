@@ -1,23 +1,20 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { inject } from '@angular/core';
 import { environment } from '../../../../environments/environment.development';
+import { User } from '../../../core/models/user.models';
 import {
   LogInRequest,
   LogInResponse,
   RefreshTokenRequest,
 } from '../models/logIn.interface';
 import { SignUpRequest, SignUpResponse } from '../models/signUp.interface';
-import { User } from '../../../core/models/user.models';
-import { AuthService } from './auth-service.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthAPIsService {
   private readonly http = inject(HttpClient);
-  private readonly authService = inject(AuthService);
 
   signUp(data: SignUpRequest): Observable<SignUpResponse> {
     return this.http.post<SignUpResponse>(

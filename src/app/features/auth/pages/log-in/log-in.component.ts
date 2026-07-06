@@ -49,7 +49,7 @@ export class LogInComponent {
       this.authAPIsService.login(loginData).subscribe({
         next: (res) => {
           this.authService.saveInitialSession(res, rememberMe);
-          this.router.navigate([AUTH_CONSTANTS.ROUTES.PROJECTS]);
+          this.router.navigate([AUTH_CONSTANTS.ROUTES.PROJECT]);
         },
         error: (err) => {
           if (err.error.code === 'invalid_credentials') {

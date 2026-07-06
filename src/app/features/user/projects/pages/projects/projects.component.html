@@ -1,1 +1,83 @@
-<p class="text-center pt-10">projects works!</p>
+<section class="container m-auto flex flex-col mb-24 sm:mb-0">
+  @if (!error && projects.length > 0) {
+    <div class="header flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-4xl font-semibold text-dark-grey">Projects</h2>
+          <p class="text-label-grey">Manage and curate your projects</p>
+        </div>
+        <a
+          routerLink="/project/add"
+          class="hidden sm:flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-button-y px-button-x rounded-sm cursor-pointer"
+        >
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 11 11"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M4.5 6H0V4.5H4.5V0H6V4.5H10.5V6H6V10.5H4.5V6Z"
+              fill="white"
+            />
+          </svg>
+
+          <span> Create New Project</span>
+        </a>
+        <a
+          routerLink="/project/add"
+          class="fixed bottom-32 right-12 sm:hidden w-14 h-14 rounded-xl bg-primary-gradient text-white flex items-center justify-center shadow-md"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 11 11"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M4.5 6H0V4.5H4.5V0H6V4.5H10.5V6H6V10.5H4.5V6Z"
+              fill="white"
+            />
+          </svg>
+        </a>
+      </div>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+      @for (item of skeletonCards; track $index) {
+        <app-project-card-skeleton />
+      }
+    </div>
+  } @else if (error) {
+    <app-error-state (retry)="loadProjects()" />
+  } @else if (projects.length === 0) {
+    <app-empty-state />
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+      @for (project of projects; track project.id) {
+        <app-project-card
+          [project]="project"
+          (edit)="onEditProject($event)"
+          (selected)="onSelectProject($event)"
+        ></app-project-card>
+      }
+    </div>
+    @if (isMobile && currentPage < totalPages) {
+      <div #loadMoreTrigger class="h-2"></div>
+    }
+    <div class="hidden md:block">
+      <app-pagination
+        [currentPage]="currentPage"
+        [totalPages]="totalPages"
+        [totalCount]="totalCount"
+        [currentItems]="projects.length"
+        (pageChange)="onPageChange($event)"
+      >
+      </app-pagination>
+    </div>
+  }
+</section>

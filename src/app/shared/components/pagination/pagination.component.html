@@ -1,0 +1,66 @@
+<section class="flex items-center justify-between pb-8 pt-12 my-14">
+  <p class="text-sm text-label-grey">
+    Showing {{ currentItems }} of {{ totalCount }} active projects
+  </p>
+
+  <nav class="flex items-center gap-2">
+    <!-- Previous -->
+    <button
+      [disabled]="currentPage === 1"
+      (click)="previousPage()"
+      class="w-8 h-8 flex items-center justify-center rounded border border-outline text-label-grey disabled:opacity-50 disabled:cursor-not-allowed"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M10 12L6 8L10 4"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+
+    @for (page of pages; track page) {
+      <button
+        class="w-8 h-8 rounded text-sm font-medium"
+        [class.bg-primary]="page === currentPage"
+        [class.text-white]="page === currentPage"
+        [class.border]="page !== currentPage"
+        [class.border-outline]="page !== currentPage"
+        [class.text-dark-grey]="page !== currentPage"
+        (click)="changePage(page)"
+      >
+        {{ page }}
+      </button>
+    }
+    <!-- Next -->
+    <button
+      [disabled]="currentPage === totalPages"
+      (click)="nextPage()"
+      class="w-8 h-8 flex items-center justify-center rounded border border-outline text-dark-grey hover:bg-surface-low disabled:opacity-50 disabled:cursor-not-allowed"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M6 4L10 8L6 12"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  </nav>
+</section>

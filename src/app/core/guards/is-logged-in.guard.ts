@@ -15,7 +15,7 @@ export const isLoggedInGuard: CanActivateFn = () => {
   }
 
   if (authService.isAuthenticated()) {
-    router.navigate([AUTH_CONSTANTS.ROUTES.PROJECTS]);
+    router.navigate([AUTH_CONSTANTS.ROUTES.PROJECT]);
     return false;
   } else {
     return true;

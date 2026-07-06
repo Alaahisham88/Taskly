@@ -4,7 +4,7 @@ export const AUTH_CONSTANTS = {
   },
   ROUTES: {
     LOGIN: '/login',
-    PROJECTS: '/projects',
+    PROJECT: '/project',
     SIGN_UP: '/sign-up',
     FORGOT_PASSWORD: '/forgot-password',
   },

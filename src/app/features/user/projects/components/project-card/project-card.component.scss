@@ -1,0 +1,10 @@
+.project-card {
+  border: 1px solid #e5e7eb;
+  
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

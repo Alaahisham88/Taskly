@@ -1,0 +1,19 @@
+@if (toastService.toast().visible) {
+  <div
+    class="fixed top-5 right-5 z-50 flex min-w-80 items-center gap-3 rounded-lg px-4 py-3 text-white shadow-lg transition-all duration-300"
+    [class.bg-emerald-600]="toastService.toast().type === 'success'"
+    [class.bg-red-600]="toastService.toast().type === 'error'"
+  >
+    <!-- @if (toastService.toast().type === 'success') {
+   
+
+    } @else {
+    
+
+    } -->
+
+    <span class="text-sm font-medium">
+      {{ toastService.toast().message }}
+    </span>
+  </div>
+}

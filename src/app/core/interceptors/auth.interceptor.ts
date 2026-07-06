@@ -35,7 +35,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 403) {
+      if ([401, 403].includes(error.status)) {
         console.log('ERROR CODE:', error.error?.error_code);
         console.log('SESSION:', authService.getSession());
 

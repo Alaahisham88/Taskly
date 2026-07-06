@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ProjectSelectionService } from '../../../shared/services/project-selection.service';
 
 @Component({
   selector: 'app-bottom-nav',
@@ -8,4 +9,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './bottom-nav.component.html',
   styleUrl: './bottom-nav.component.scss',
 })
-export class BottomNavComponent {}
+export class BottomNavComponent {
+  private readonly projectSelectionService = inject(ProjectSelectionService);
+
+  get currentProjectId(): string | null {
+    return this.projectSelectionService.getCurrentProject();
+  }
+}

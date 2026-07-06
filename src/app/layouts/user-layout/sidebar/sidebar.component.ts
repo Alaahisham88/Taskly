@@ -3,6 +3,7 @@ import { AuthService } from '../../../features/auth/services/auth-service.servic
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AUTH_CONSTANTS } from '../../../core/constants/auth.constants';
 import { AuthAPIsService } from '../../../features/auth/services/auth-apis.service';
+import { ProjectSelectionService } from '../../../shared/services/project-selection.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -15,6 +16,8 @@ export class SidebarComponent {
   private readonly authApi = inject(AuthAPIsService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly projectSelectionService = inject(ProjectSelectionService);
+
   @Input({ required: true })
   collapsed!: boolean;
 
@@ -26,6 +29,12 @@ export class SidebarComponent {
 
   @Output()
   mobileMenuClosed = new EventEmitter<void>();
+
+  get currentProjectId(): string | null {
+    const id = this.projectSelectionService.getCurrentProject();
+    console.log('Current Project:', id);
+    return id;
+  }
 
   logout() {
     if (!this.authService.getToken()) {

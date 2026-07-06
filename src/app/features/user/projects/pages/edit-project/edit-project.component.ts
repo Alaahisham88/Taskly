@@ -1,0 +1,99 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
+import { UserService } from '../../services/user.service';
+import { ToastService } from '../../../../../shared/services/toast.service';
+import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
+import { Project } from '../../../models/project';
+
+@Component({
+  selector: 'app-edit-project',
+  standalone: true,
+  imports: [ReactiveFormsModule, ToastComponent],
+  templateUrl: './edit-project.component.html',
+  styleUrl: './edit-project.component.scss',
+})
+export class EditProjectComponent implements OnInit {
+  private readonly userService = inject(UserService);
+  private readonly toastService = inject(ToastService);
+  private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  editProjectForm = this.fb.group({
+    name: [
+      '',
+      [Validators.required, Validators.minLength(3), Validators.maxLength(50)],
+    ],
+    description: ['', [Validators.maxLength(500)]],
+  });
+
+  projectId: string | null = null;
+  loading = true;
+  submitting = false;
+  error: string | null = null;
+
+  ngOnInit(): void {
+    this.projectId = this.route.snapshot.paramMap.get('projectId');
+    if (this.projectId) {
+      this.loadProject();
+    } else {
+      this.error = 'Project ID not found';
+      this.loading = false;
+    }
+  }
+
+  loadProject(): void {
+    this.userService.getProjectById(this.projectId!).subscribe({
+      next: (data) => {
+        if (data && data.length > 0) {
+          const project = data[0];
+          this.editProjectForm.patchValue({
+            name: project.name,
+            description: project.description,
+          });
+        } else {
+          this.error = 'Project not found';
+        }
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = 'Failed to load project';
+        this.loading = false;
+        console.error('Error loading project:', err);
+      },
+    });
+  }
+
+  getControl(controlName: string) {
+    return this.editProjectForm.get(controlName);
+  }
+
+  onSubmit(): void {
+    if (this.editProjectForm.valid && this.projectId) {
+      this.submitting = true;
+      this.userService
+        .updateProject(this.projectId, this.editProjectForm.getRawValue())
+        .subscribe({
+          next: (response) => {
+            console.log('Project updated successfully:', response);
+            this.toastService.success('Project updated successfully');
+            this.editProjectForm.reset();
+            this.router.navigate(['/project']);
+          },
+          error: (error) => {
+            this.submitting = false;
+            this.toastService.error(
+              `Failed to update project: ${error.error?.message || 'Unknown error'}`,
+            );
+          },
+        });
+    } else {
+      this.editProjectForm.markAllAsTouched();
+    }
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/projects']);
+  }
+}
