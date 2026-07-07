@@ -1,8 +1,8 @@
 <svg width="288" height="288" viewBox="0 0 288 288" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g clip-path="url(#clip0_15_619)">
-<rect width="288" height="288" rx="8" fill="#F1F3FF"/>
+<rect width="288" height="288" rx="8" "#F1F3FF"/>
 <g opacity="0.1">
-<rect width="288" height="288" fill="url(#paint0_linear_15_619)"/>
+<rect width="288" height="288" "url(#paint0_linear_15_619)"/>
 <rect width="288" height="288" fill="url(#paint1_linear_15_619)"/>
 </g>
 <g filter="url(#filter0_d_15_619)">
