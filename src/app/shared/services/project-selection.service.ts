@@ -4,21 +4,15 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root',
 })
 export class ProjectSelectionService {
-  private currentProjectId = signal<string | null>(null);
+  private readonly _currentProjectId = signal<string | null>(null);
 
-  setCurrentProject(projectId: string): void {
-    this.currentProjectId.set(projectId);
+  readonly currentProjectId = this._currentProjectId.asReadonly();
+
+  setCurrentProject(id: string) {
+    this._currentProjectId.set(id);
   }
 
-  getCurrentProject(): string | null {
-    return this.currentProjectId();
-  }
-
-  clearCurrentProject(): void {
-    this.currentProjectId.set(null);
-  }
-
-  get currentProjectIdSignal() {
-    return this.currentProjectId;
+  clearCurrentProject() {
+    this._currentProjectId.set(null);
   }
 }

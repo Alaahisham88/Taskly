@@ -39,8 +39,8 @@ importers:
         specifier: ^4.3.1
         version: 4.3.1
       angular-svg-icon:
-        specifier: ^19.1.1
-        version: 19.1.1(@angular/common@17.3.12(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2))(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2)
+        specifier: 17.0.0
+        version: 17.0.0(@angular/common@17.3.12(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2))(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2)
       postcss:
         specifier: ^8.5.15
         version: 8.5.15
@@ -1852,11 +1852,11 @@ packages:
       typescript: '*'
       typescript-eslint: ^8.0.0
 
-  angular-svg-icon@19.1.1:
-    resolution: {integrity: sha512-4uKVdkc68ii2nadJAqJDbRfMFaD3JZ4AK2S28PjGDvXfvtE5T28lm/CFZA3MKqUesUZlneJAaOX4cpC3pvoCZQ==}
+  angular-svg-icon@17.0.0:
+    resolution: {integrity: sha512-cTHz79nzVcfUSBPwclFRwvAsWYbo3rRTse45lnzmHdCV0GjTLUNE3C1yQwBAnHqlH4eN0sl+mbVpZh8YeJxYug==}
     peerDependencies:
-      '@angular/common': '>=19.0.0'
-      '@angular/core': '>=19.0.0'
+      '@angular/common': '>=17.0.0'
+      '@angular/core': '>=17.0.0'
       rxjs: '>=6.6.3'
 
   ansi-colors@4.1.3:
@@ -6687,7 +6687,7 @@ snapshots:
       - chokidar
       - supports-color
 
-  angular-svg-icon@19.1.1(@angular/common@17.3.12(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2))(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2):
+  angular-svg-icon@17.0.0(@angular/common@17.3.12(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2))(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2):
     dependencies:
       '@angular/common': 17.3.12(@angular/core@17.3.12(rxjs@7.8.2)(zone.js@0.14.10))(rxjs@7.8.2)
       '@angular/core': 17.3.12(rxjs@7.8.2)(zone.js@0.14.10)

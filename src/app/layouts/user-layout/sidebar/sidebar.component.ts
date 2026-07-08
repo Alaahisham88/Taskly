@@ -1,14 +1,28 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import {
+  Component,
+  computed,
+  EventEmitter,
+  inject,
+  input,
+  Input,
+  Output,
+} from '@angular/core';
 import { AuthService } from '../../../features/auth/services/auth-service.service';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AUTH_CONSTANTS } from '../../../core/constants/auth.constants';
 import { AuthAPIsService } from '../../../features/auth/services/auth-apis.service';
 import { ProjectSelectionService } from '../../../shared/services/project-selection.service';
-
+import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { IconName } from '../../../shared/components/icon/icon.types';
+export interface SidebarItem {
+  label: string;
+  icon: IconName;
+  route: string[];
+}
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, IconComponent],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
 })
@@ -17,9 +31,11 @@ export class SidebarComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly projectSelectionService = inject(ProjectSelectionService);
+  readonly currentProjectId = this.projectSelectionService.currentProjectId;
 
-  @Input({ required: true })
-  collapsed!: boolean;
+  collapsed = input.required<boolean>();
+
+  expanded = computed(() => !this.collapsed());
 
   @Input({ required: true })
   mobileMenuOpen!: boolean;
@@ -30,10 +46,41 @@ export class SidebarComponent {
   @Output()
   mobileMenuClosed = new EventEmitter<void>();
 
-  get currentProjectId(): string | null {
-    const id = this.projectSelectionService.getCurrentProject();
-    console.log('Current Project:', id);
-    return id;
+  readonly sidebarItems = computed<SidebarItem[]>(() => {
+    const projectId = this.currentProjectId();
+
+    return [
+      {
+        label: 'Projects',
+        icon: 'projects',
+        route: ['/project'],
+      },
+      {
+        label: 'Project Epics',
+        icon: 'ebics',
+        route: ['/project', projectId!, 'epics'],
+      },
+      {
+        label: 'Project Tasks',
+        icon: 'tasks',
+        route: ['/project', projectId!, 'tasks'],
+      },
+      {
+        label: 'Project Members',
+        icon: 'members',
+        route: ['/project', projectId!, 'members'],
+      },
+
+      {
+        label: 'Project Details',
+        icon: 'details',
+        route: ['/project', projectId!, 'edit'],
+      },
+    ];
+  });
+
+  toggleSidebar() {
+    this.sidebarToggled.emit();
   }
 
   logout() {

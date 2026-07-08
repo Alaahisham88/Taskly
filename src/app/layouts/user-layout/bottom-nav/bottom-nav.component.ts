@@ -12,7 +12,5 @@ import { ProjectSelectionService } from '../../../shared/services/project-select
 export class BottomNavComponent {
   private readonly projectSelectionService = inject(ProjectSelectionService);
 
-  get currentProjectId(): string | null {
-    return this.projectSelectionService.getCurrentProject();
-  }
+  readonly currentProjectId = this.projectSelectionService.currentProjectId;
 }

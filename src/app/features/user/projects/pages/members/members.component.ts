@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { UserService } from '../../services/user.service';
 import { Member } from '../../../models/project';
@@ -9,7 +9,7 @@ import { ErrorStateComponent } from '../../../../../shared/components/error-stat
 @Component({
   selector: 'app-members',
   standalone: true,
-  imports: [CommonModule, EmptyStateComponent, ErrorStateComponent],
+  imports: [CommonModule, EmptyStateComponent, ErrorStateComponent, RouterLink],
   templateUrl: './members.component.html',
   styleUrl: './members.component.scss',
 })

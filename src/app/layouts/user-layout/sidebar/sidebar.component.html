@@ -1,210 +1,60 @@
 <section
-  class="bg-surface-low text-dark-grey p-4 h-screen transition-all duration-400 overflow-hidden"
-  [class.w-64]="!collapsed"
-  [class.w-20]="collapsed"
+  class="bg-surface-low text-dark-grey p-4 h-screen transition-all duration-400 overflow-auto"
+  [class.min-w-64]="expanded()"
+  [class.min-w-20]="collapsed()"
 >
   <div class="logo pb-8">
     <a class="flex items-center px-2 gap-3">
-      <svg
-        width="18"
-        height="20"
-        viewBox="0 0 18 20"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M9 20L0 15V5L9 0L18 5V15L9 20ZM6.1 7.25C6.48333 6.85 6.925 6.54167 7.425 6.325C7.925 6.10833 8.45 6 9 6C9.55 6 10.075 6.10833 10.575 6.325C11.075 6.54167 11.5167 6.85 11.9 7.25L14.9 5.575L9 2.3L3.1 5.575L6.1 7.25ZM8 17.15V13.875C7.1 13.6417 6.375 13.1667 5.825 12.45C5.275 11.7333 5 10.9167 5 10C5 9.81667 5.00833 9.64583 5.025 9.4875C5.04167 9.32917 5.075 9.16667 5.125 9L2 7.25V13.825L8 17.15ZM9 12C9.55 12 10.0208 11.8042 10.4125 11.4125C10.8042 11.0208 11 10.55 11 10C11 9.45 10.8042 8.97917 10.4125 8.5875C10.0208 8.19583 9.55 8 9 8C8.45 8 7.97917 8.19583 7.5875 8.5875C7.19583 8.97917 7 9.45 7 10C7 10.55 7.19583 11.0208 7.5875 11.4125C7.97917 11.8042 8.45 12 9 12ZM10 17.15L16 13.825V7.25L12.875 9C12.925 9.16667 12.9583 9.32917 12.975 9.4875C12.9917 9.64583 13 9.81667 13 10C13 10.9167 12.725 11.7333 12.175 12.45C11.625 13.1667 10.9 13.6417 10 13.875V17.15Z"
-          fill="#0052CC"
-        />
-      </svg>
-      <h2
-        class="uppercase font-bold text-xl tracking-tighter transition-opacity duration-200"
-        [class.opacity-0]="collapsed"
-        [class.opacity-100]="!collapsed"
-      >
-        taskly
-      </h2>
+      <app-icon name="logo" class="text-main"></app-icon>
+      @if (expanded()) {
+        <h2 class="uppercase font-bold text-xl tracking-tighter">taskly</h2>
+      }
     </a>
   </div>
 
-  <div class="side-links flex flex-col gap-1 h-2/3">
-    <a
-      routerLink="/project"
-      routerLinkActive="text-primary bg-white shadow-card"
-      class="flex items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
-      (click)="closeMobileMenu()"
-    >
-      <svg
-        width="22"
-        height="16"
-        viewBox="0 0 22 16"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+  <div class="side-links flex flex-col items-start gap-1 h-3/4">
+    @for (item of sidebarItems(); track item.label) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="text-main bg-white shadow-card"
+        class="flex w-full items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
+        (click)="closeMobileMenu()"
       >
-        <path
-          d="M2 16C1.45 16 0.979167 15.8042 0.5875 15.4125C0.195833 15.0208 0 14.55 0 14V2C0 1.45 0.195833 0.979167 0.5875 0.5875C0.979167 0.195833 1.45 0 2 0H8L10 2H18C18.55 2 19.0208 2.19583 19.4125 2.5875C19.8042 2.97917 20 3.45 20 4H9.175L7.175 2H2V14L4.4 6H21.5L18.925 14.575C18.7917 15.0083 18.5458 15.3542 18.1875 15.6125C17.8292 15.8708 17.4333 16 17 16H2ZM4.1 14H17L18.8 8H5.9L4.1 14ZM4.1 14L5.9 8L4.1 14ZM2 4V2V4Z"
-          fill="currentColor"
-        />
-      </svg>
+        <app-icon [name]="item.icon" class="w-5 h-5"> </app-icon>
 
-      <span
-        class="text-sm font-medium transition-opacity duration-200"
-        [class.hidden]="collapsed"
-        >Projects</span
-      >
-    </a>
-
-    <a
-      [routerLink]="['/project', currentProjectId, 'tasks']"
-      routerLinkActive="text-primary bg-white shadow-card"
-      class="flex items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
-      (click)="closeMobileMenu()"
-    >
-      <svg
-        width="20"
-        height="16"
-        viewBox="0 0 20 16"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M3.55 15.075L0 11.525L1.4 10.125L3.525 12.25L7.775 8L9.175 9.425L3.55 15.075ZM3.55 7.075L0 3.525L1.4 2.125L3.525 4.25L7.775 0L9.175 1.425L3.55 7.075ZM11 13.075V11.075H20V13.075H11ZM11 5.075V3.075H20V5.075H11Z"
-          fill="currentColor"
-        />
-      </svg>
-
-      <span
-        class="text-sm font-medium transition-opacity duration-200"
-        [class.hidden]="collapsed"
-        >Tasks</span
-      >
-    </a>
-
-    <a
-      [routerLink]="['/project', currentProjectId, 'members']"
-      routerLinkActive="text-primary bg-white shadow-card"
-      class="flex items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
-      (click)="closeMobileMenu()"
-    >
-      <svg
-        width="22"
-        height="16"
-        viewBox="0 0 22 16"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M0 16V13.2C0 12.6333 0.145833 12.1125 0.4375 11.6375C0.729167 11.1625 1.11667 10.8 1.6 10.55C2.63333 10.0333 3.68333 9.64583 4.75 9.3875C5.81667 9.12917 6.9 9 8 9C9.1 9 10.1833 9.12917 11.25 9.3875C12.3167 9.64583 13.3667 10.0333 14.4 10.55C14.8833 10.8 15.2708 11.1625 15.5625 11.6375C15.8542 12.1125 16 12.6333 16 13.2V16H0ZM18 16V13C18 12.2667 17.7958 11.5625 17.3875 10.8875C16.9792 10.2125 16.4 9.63333 15.65 9.15C16.5 9.25 17.3 9.42083 18.05 9.6625C18.8 9.90417 19.5 10.2 20.15 10.55C20.75 10.8833 21.2083 11.2542 21.525 11.6625C21.8417 12.0708 22 12.5167 22 13V16H18ZM8 8C6.9 8 5.95833 7.60833 5.175 6.825C4.39167 6.04167 4 5.1 4 4C4 2.9 4.39167 1.95833 5.175 1.175C5.95833 0.391667 6.9 0 8 0C9.1 0 10.0417 0.391667 10.825 1.175C11.6083 1.95833 12 2.9 12 4C12 5.1 11.6083 6.04167 10.825 6.825C10.0417 7.60833 9.1 8 8 8ZM18 4C18 5.1 17.6083 6.04167 16.825 6.825C16.0417 7.60833 15.1 8 14 8C13.8167 8 13.5833 7.97917 13.3 7.9375C13.0167 7.89583 12.7833 7.85 12.6 7.8C13.05 7.26667 13.3958 6.675 13.6375 6.025C13.8792 5.375 14 4.7 14 4C14 3.3 13.8792 2.625 13.6375 1.975C13.3958 1.325 13.05 0.733333 12.6 0.2C12.8333 0.116667 13.0667 0.0625 13.3 0.0375C13.5333 0.0125 13.7667 0 14 0C15.1 0 16.0417 0.391667 16.825 1.175C17.6083 1.95833 18 2.9 18 4ZM2 14H14V13.2C14 13.0167 13.9542 12.85 13.8625 12.7C13.7708 12.55 13.65 12.4333 13.5 12.35C12.6 11.9 11.6917 11.5625 10.775 11.3375C9.85833 11.1125 8.93333 11 8 11C7.06667 11 6.14167 11.1125 5.225 11.3375C4.30833 11.5625 3.4 11.9 2.5 12.35C2.35 12.4333 2.22917 12.55 2.1375 12.7C2.04583 12.85 2 13.0167 2 13.2V14ZM8 6C8.55 6 9.02083 5.80417 9.4125 5.4125C9.80417 5.02083 10 4.55 10 4C10 3.45 9.80417 2.97917 9.4125 2.5875C9.02083 2.19583 8.55 2 8 2C7.45 2 6.97917 2.19583 6.5875 2.5875C6.19583 2.97917 6 3.45 6 4C6 4.55 6.19583 5.02083 6.5875 5.4125C6.97917 5.80417 7.45 6 8 6Z"
-          fill="currentColor"
-        />
-      </svg>
-
-      <span
-        class="text-sm font-medium transition-opacity duration-200"
-        [class.hidden]="collapsed"
-        >Members</span
-      >
-    </a>
-
-    <a
-      [routerLink]="['/project', currentProjectId, 'epics']"
-      routerLinkActive="text-primary bg-white shadow-card"
-      class="flex items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
-      (click)="closeMobileMenu()"
-    >
-      <svg
-        width="20"
-        height="18"
-        viewBox="0 0 20 18"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M13 18V15H9V5H7V8H0V0H7V3H13V0H20V8H13V5H11V13H13V10H20V18H13ZM2 2V6V2ZM15 12V16V12ZM15 2V6V2ZM15 6H18V2H15V6ZM15 16H18V12H15V16ZM2 6H5V2H2V6Z"
-          fill="currentColor"
-        />
-      </svg>
-
-      <span
-        class="text-sm font-medium transition-opacity duration-200"
-        [class.hidden]="collapsed"
-        >Epics</span
-      >
-    </a>
-
-    <a
-      [routerLink]="['/project', currentProjectId, 'edit']"
-      routerLinkActive="text-primary bg-white shadow-card"
-      class="flex items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
-      (click)="closeMobileMenu()"
-    >
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M9 15H11V9H9V15ZM10 7C10.2833 7 10.5208 6.90417 10.7125 6.7125C10.9042 6.52083 11 6.28333 11 6C11 5.71667 10.9042 5.47917 10.7125 5.2875C10.5208 5.09583 10.2833 5 10 5C9.71667 5 9.47917 5.09583 9.2875 5.2875C9.09583 5.47917 9 5.71667 9 6C9 6.28333 9.09583 6.52083 9.2875 6.7125C9.47917 6.90417 9.71667 7 10 7ZM10 20C8.61667 20 7.31667 19.7375 6.1 19.2125C4.88333 18.6875 3.825 17.975 2.925 17.075C2.025 16.175 1.3125 15.1167 0.7875 13.9C0.2625 12.6833 0 11.3833 0 10C0 8.61667 0.2625 7.31667 0.7875 6.1C1.3125 4.88333 2.025 3.825 2.925 2.925C3.825 2.025 4.88333 1.3125 6.1 0.7875C7.31667 0.2625 8.61667 0 10 0C11.3833 0 12.6833 0.2625 13.9 0.7875C15.1167 1.3125 16.175 2.025 17.075 2.925C17.975 3.825 18.6875 4.88333 19.2125 6.1C19.7375 7.31667 20 8.61667 20 10C20 11.3833 19.7375 12.6833 19.2125 13.9C18.6875 15.1167 17.975 16.175 17.075 17.075C16.175 17.975 15.1167 18.6875 13.9 19.2125C12.6833 19.7375 11.3833 20 10 20ZM10 18C12.2333 18 14.125 17.225 15.675 15.675C17.225 14.125 18 12.2333 18 10C18 7.76667 17.225 5.875 15.675 4.325C14.125 2.775 12.2333 2 10 2C7.76667 2 5.875 2.775 4.325 4.325C2.775 5.875 2 7.76667 2 10C2 12.2333 2.775 14.125 4.325 15.675C5.875 17.225 7.76667 18 10 18Z"
-          fill="currentColor"
-        />
-      </svg>
-
-      <span
-        class="text-sm font-medium transition-opacity duration-200"
-        [class.hidden]="collapsed"
-        >Project Details</span
-      >
-    </a>
+        @if (expanded()) {
+          <span class="text-sm font-medium">
+            {{ item.label }}
+          </span>
+        }
+      </a>
+    }
   </div>
 
   <div class="border-t border-border-light flex flex-col gap-1 pt-6">
     <button
-      (click)="this.sidebarToggled.emit()"
+      type="button"
+      (click)="toggleSidebar()"
       class="hidden md:flex items-center gap-3 px-3 py-2.5 cursor-pointer"
     >
-      <svg
-        width="12"
-        height="20"
-        viewBox="0 0 12 20"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M10 20L0 10L10 0L11.775 1.775L3.55 10L11.775 18.225L10 20Z"
-          fill="currentColor"
-        />
-      </svg>
-
-      <span
-        class="text-sm font-medium transition-opacity duration-200"
-        [class.hidden]="collapsed"
-        >Collapse</span
-      >
+      @if (collapsed()) {
+        <app-icon name="expand"></app-icon>
+      } @else {
+        <app-icon name="collapse"></app-icon>
+        <span class="text-sm font-medium">Collapse</span>
+      }
     </button>
     <button
+      type="button"
       (click)="logout()"
-      class="flex items-center gap-3 px-3 py-2.5 cursor-pointer"
+      class="flex items-center text-error gap-3 px-3 py-2.5 cursor-pointer"
     >
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 18 18"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M2 18C1.45 18 0.979167 17.8042 0.5875 17.4125C0.195833 17.0208 0 16.55 0 16V2C0 1.45 0.195833 0.979167 0.5875 0.5875C0.979167 0.195833 1.45 0 2 0H9V2H2V16H9V18H2ZM13 14L11.625 12.55L14.175 10H6V8H14.175L11.625 5.45L13 4L18 9L13 14Z"
-          fill="#BA1A1A"
-        />
-      </svg>
-
-      <span
-        class="text-sm font-medium text-error transition-opacity duration-200"
-        [class.hidden]="collapsed"
-        >Logout</span
-      >
+      <app-icon name="logout"></app-icon>
+      @if (expanded()) {
+        <span class="text-sm font-medium transition-opacity duration-200"
+          >Logout</span
+        >
+      }
     </button>
   </div>
 </section>
