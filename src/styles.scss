@@ -54,3 +54,149 @@ html, body {
     width: 100%;
     height: 100%;
 }
+
+.icon {
+  display: inline-block;
+
+  background-color: currentColor;
+
+  -webkit-mask-size: contain;
+  mask-size: contain;
+
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+@mixin icon($path) {
+
+  -webkit-mask-image: url($path);
+  mask-image: url($path);
+}
+
+.icon-logo {
+  @include icon('/assets/icons/logo.svg');
+}
+
+.icon-projects {
+  @include icon('/assets/icons/projects.svg');
+}
+.icon-projects2 {
+  @include icon('/assets/icons/projects2.svg');
+}
+.icon-tasks {
+  @include icon('/assets/icons/tasks.svg');
+}
+.icon-ebics {
+  @include icon('/assets/icons/ebics.svg');
+}
+.icon-members {
+  @include icon('/assets/icons/members.svg');
+}
+.icon-details {
+  @include icon('/assets/icons/details.svg');
+}
+.icon-logout {
+  @include icon('/assets/icons/logout.svg');
+}
+.icon-collapse {
+  @include icon('/assets/icons/collapse.svg');
+}
+.icon-expand {
+  @include icon('/assets/icons/expand.svg');
+}
+.icon-rightOpen {
+  @include icon('/assets/icons/rightOpen.svg');
+}
+.icon-hamburger {
+  @include icon('/assets/icons/hamburger.svg');
+}
+.icon-invite {
+  @include icon('/assets/icons/invite.svg');
+}
+.icon-pluse {
+  @include icon('/assets/icons/pluse.svg');
+}
+.icon-leftArrow {
+  @include icon('/assets/icons/leftArrow.svg');
+}
+.icon-groups {
+  @include icon('/assets/icons/groups.svg');
+}
+.icon-eye-off {
+  @include icon('/assets/icons/eye-off.svg');
+}
+.icon-showPass {
+  @include icon('/assets/icons/showPass.svg');
+}
+.icon-circle {
+  @include icon('/assets/icons/circle.svg');
+}
+.icon-circlePluse {
+  @include icon('/assets/icons/circlePluse.svg');
+}
+.icon-AddProject {
+  @include icon('/assets/icons/AddProject.svg');
+}
+.icon-error {
+  @include icon('/assets/icons/error.svg');
+}
+.icon-resetpass {
+  @include icon('/assets/icons/resetpass.svg');
+}
+.icon-selectedCircle {
+  @include icon('/assets/icons/selectedCircle.svg');
+}
+.icon-solidSelcted {
+  @include icon('/assets/icons/solidSelcted.svg');
+}
+.icon-timer {
+  @include icon('/assets/icons/timer.svg');
+}
+.icon-tip {
+  @include icon('/assets/icons/tip.svg');
+}
+.icon-networkError {
+  @include icon('/assets/icons/networkError.svg');
+}
+.icon-mail {
+  @include icon('/assets/icons/mail.svg');
+}
+.icon-traingle {
+  @include icon('/assets/icons/traingle.svg');
+}
+.icon-shield {
+  @include icon('/assets/icons/shield.svg');
+}
+.icon-settings {
+  @include icon('/assets/icons/settings.svg');
+}
+.icon-rocket {
+  @include icon('/assets/icons/rocket.svg');
+}
+.icon-monitoring {
+  @include icon('/assets/icons/monitoring.svg');
+}
+.icon-layers {
+  @include icon('/assets/icons/layers.svg');
+}
+.icon-dashboard {
+  @include icon('/assets/icons/dashboard.svg');
+}
+.icon-description {
+  @include icon('/assets/icons/description.svg');
+}
+.icon-event {
+  @include icon('/assets/icons/event.svg');
+}
+.icon-inventory {
+  @include icon('/assets/icons/inventory.svg');
+}
+.icon-hub {
+  @include icon('/assets/icons/hub.svg');
+}
+.icon-architecture {
+  @include icon('/assets/icons/architecture.svg');
+}

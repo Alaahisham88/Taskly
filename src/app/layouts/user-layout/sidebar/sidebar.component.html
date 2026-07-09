@@ -5,7 +5,7 @@
 >
   <div class="logo pb-8">
     <a class="flex items-center px-2 gap-3">
-      <app-icon name="logo" class="text-main"></app-icon>
+      <span class="icon icon-logo text-main w-4.5 h-5"></span>
       @if (expanded()) {
         <h2 class="uppercase font-bold text-xl tracking-tighter">taskly</h2>
       }
@@ -20,7 +20,12 @@
         class="flex w-full items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
         (click)="closeMobileMenu()"
       >
-        <app-icon [name]="item.icon" class="w-5 h-5"> </app-icon>
+        <span
+          class="icon"
+          [class]="item.icon"
+          [style.width.px]="item.width"
+          [style.height.px]="item.height"
+        ></span>
 
         @if (expanded()) {
           <span class="text-sm font-medium">
@@ -38,9 +43,9 @@
       class="hidden md:flex items-center gap-3 px-3 py-2.5 cursor-pointer"
     >
       @if (collapsed()) {
-        <app-icon name="expand"></app-icon>
+        <span class="icon icon-expand w-3 h-5"></span>
       } @else {
-        <app-icon name="collapse"></app-icon>
+        <span class="icon icon-collapse w-3 h-5"></span>
         <span class="text-sm font-medium">Collapse</span>
       }
     </button>
@@ -49,7 +54,7 @@
       (click)="logout()"
       class="flex items-center text-error gap-3 px-3 py-2.5 cursor-pointer"
     >
-      <app-icon name="logout"></app-icon>
+      <span class="icon icon-logout size-4.5"></span>
       @if (expanded()) {
         <span class="text-sm font-medium transition-opacity duration-200"
           >Logout</span

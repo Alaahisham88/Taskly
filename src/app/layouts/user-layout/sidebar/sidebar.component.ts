@@ -7,22 +7,22 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import { AuthService } from '../../../features/auth/services/auth-service.service';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AUTH_CONSTANTS } from '../../../core/constants/auth.constants';
 import { AuthAPIsService } from '../../../features/auth/services/auth-apis.service';
+import { AuthService } from '../../../features/auth/services/auth-service.service';
 import { ProjectSelectionService } from '../../../shared/services/project-selection.service';
-import { IconComponent } from '../../../shared/components/icon/icon.component';
-import { IconName } from '../../../shared/components/icon/icon.types';
 export interface SidebarItem {
   label: string;
-  icon: IconName;
+  icon: string;
+  width: number;
+  height: number;
   route: string[];
 }
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
 })
@@ -52,28 +52,38 @@ export class SidebarComponent {
     return [
       {
         label: 'Projects',
-        icon: 'projects',
+        icon: 'icon-projects',
+        width: 20,
+        height: 16,
         route: ['/project'],
       },
       {
         label: 'Project Epics',
-        icon: 'ebics',
+        icon: 'icon-ebics',
+        width: 20,
+        height: 18,
         route: ['/project', projectId!, 'epics'],
       },
       {
         label: 'Project Tasks',
-        icon: 'tasks',
+        icon: 'icon-tasks',
+        width: 20,
+        height: 16,
         route: ['/project', projectId!, 'tasks'],
       },
       {
         label: 'Project Members',
-        icon: 'members',
+        icon: 'icon-members',
+        width: 22,
+        height: 16,
         route: ['/project', projectId!, 'members'],
       },
 
       {
         label: 'Project Details',
-        icon: 'details',
+        icon: 'icon-details',
+        width: 20,
+        height: 20,
         route: ['/project', projectId!, 'edit'],
       },
     ];
