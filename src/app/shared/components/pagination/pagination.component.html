@@ -8,29 +8,15 @@
     <button
       [disabled]="currentPage === 1"
       (click)="previousPage()"
-      class="w-8 h-8 flex items-center justify-center rounded border border-outline text-label-grey disabled:opacity-50 disabled:cursor-not-allowed"
+      class="w-8 h-8 flex items-center justify-center rounded border border-outline text-label-grey cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M10 12L6 8L10 4"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <span class="icon icon-collapse size-3"></span>
     </button>
 
     @for (page of pages; track page) {
       <button
-        class="w-8 h-8 rounded text-sm font-medium"
-        [class.bg-primary]="page === currentPage"
+        class="w-8 h-8 rounded text-sm font-medium cursor-pointer"
+        [class.bg-main]="page === currentPage"
         [class.text-white]="page === currentPage"
         [class.border]="page !== currentPage"
         [class.border-outline]="page !== currentPage"
@@ -44,23 +30,9 @@
     <button
       [disabled]="currentPage === totalPages"
       (click)="nextPage()"
-      class="w-8 h-8 flex items-center justify-center rounded border border-outline text-dark-grey hover:bg-surface-low disabled:opacity-50 disabled:cursor-not-allowed"
+      class="w-8 h-8 flex items-center justify-center rounded border border-outline text-dark-grey hover:bg-surface-low cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M6 4L10 8L6 12"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <span class="icon icon-expand size-3"></span>
     </button>
   </nav>
 </section>

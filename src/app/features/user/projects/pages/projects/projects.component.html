@@ -10,18 +10,7 @@
           routerLink="/project/add"
           class="hidden sm:flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-button-y px-button-x rounded-sm cursor-pointer"
         >
-          <svg
-            width="11"
-            height="11"
-            viewBox="0 0 11 11"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M4.5 6H0V4.5H4.5V0H6V4.5H10.5V6H6V10.5H4.5V6Z"
-              fill="white"
-            />
-          </svg>
+          <span class="icon icon-pluse size-3"></span>
 
           <span> Create New Project</span>
         </a>
@@ -29,18 +18,7 @@
           routerLink="/project/add"
           class="fixed bottom-32 right-12 sm:hidden w-14 h-14 rounded-xl bg-primary-gradient text-white flex items-center justify-center shadow-md"
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 11 11"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M4.5 6H0V4.5H4.5V0H6V4.5H10.5V6H6V10.5H4.5V6Z"
-              fill="white"
-            />
-          </svg>
+          <span class="icon icon-pluse size-3"></span>
         </a>
       </div>
     </div>
@@ -65,6 +43,21 @@
           (selected)="onSelectProject($event)"
         ></app-project-card>
       }
+      <div
+        class="project-card min-h-56 gap-4 bg-white flex flex-col justify-center items-center rounded-lg p-6 cursor-pointer"
+      >
+        <a
+          routerLink="/project/add"
+          class="flex items-center justify-center bg-surface-low rounded-xl size-12"
+        >
+          <span class="icon icon-circlePluse size-5"></span>
+        </a>
+
+        <span
+          class="text-label-grey font-bold text-sm uppercase tracking-widest"
+          >add project</span
+        >
+      </div>
     </div>
     @if (isMobile && currentPage < totalPages) {
       <div #loadMoreTrigger class="h-2"></div>

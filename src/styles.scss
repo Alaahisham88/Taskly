@@ -122,6 +122,9 @@ html, body {
 .icon-leftArrow {
   @include icon('/assets/icons/leftArrow.svg');
 }
+.icon-edit {
+  @include icon('/assets/icons/edit.svg');
+}
 .icon-groups {
   @include icon('/assets/icons/groups.svg');
 }
