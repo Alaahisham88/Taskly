@@ -1,18 +1,26 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth-service.service';
-import { AuthAPIsService } from '../../services/auth-apis.service';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AUTH_CONSTANTS } from '../../../../core/constants/auth.constants';
-import { finalize } from 'rxjs';
-import { DestroyRef } from '@angular/core';
-import { Subscription, interval } from 'rxjs';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Subscription, finalize, interval } from 'rxjs';
+import { AUTH_CONSTANTS } from '../../../../core/constants/auth.constants';
+import { AuthAPIsService } from '../../services/auth-apis.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  AlertMessage,
+  AlertComponent,
+} from '../../../../shared/components/alert/alert.component';
+import { ErrorFormsComponent } from '../../../../shared/components/error-forms/error-forms.component';
 
 @Component({
   selector: 'app-forget-password',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    AlertComponent,
+    ErrorFormsComponent,
+  ],
   templateUrl: './forget-password.component.html',
   styleUrl: './forget-password.component.scss',
 })
@@ -33,15 +41,12 @@ export class ForgetPasswordComponent {
 
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   });
-  errorMessage = signal('');
-  successMessage = signal('');
+  message = signal<AlertMessage | null>(null);
   sendLoading = signal(false);
 
   resendLoading = signal(false);
   private readonly destroyRef = inject(DestroyRef);
   private timerSubscription?: Subscription;
-  private readonly router = inject(Router);
-  private readonly authService = inject(AuthService);
   private readonly authAPIsService = inject(AuthAPIsService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
@@ -49,39 +54,51 @@ export class ForgetPasswordComponent {
     email: ['', [Validators.required, Validators.email]],
   });
 
-  getControl(controlName: string) {
-    return this.authForm.get(controlName);
+  private sendResetEmail() {
+    const { email } = this.authForm.getRawValue();
+
+    return this.authAPIsService.recoverPassword(email);
+  }
+
+  private handleSuccess() {
+    this.message.set({
+      type: 'success',
+      text: AUTH_CONSTANTS.SUCCESS_MESSAGES.PASSWORD_RESET_LINK_SENT,
+    });
+
+    this.showResend.set(true);
+
+    this.startTimer();
+  }
+
+  private handleError(err: HttpErrorResponse) {
+    if (err.status === 0) {
+      this.message.set({
+        type: 'error',
+        text: 'Please try again later.',
+      });
+    } else {
+      this.message.set({
+        type: 'error',
+        text: 'Something went wrong. Please try again.',
+      });
+    }
   }
 
   onSubmit() {
-    if (this.authForm.valid) {
-      const { email } = this.authForm.getRawValue();
-      this.sendLoading.set(true);
-
-      this.authAPIsService
-        .recoverPassword(email)
-        .pipe(finalize(() => this.sendLoading.set(false)))
-        .subscribe({
-          next: () => {
-            this.successMessage.set(
-              AUTH_CONSTANTS.SUCCESS_MESSAGES.PASSWORD_RESET_LINK_SENT,
-            );
-
-            this.showResend.set(true);
-
-            this.startTimer();
-          },
-          error: (err) => {
-            if (err.status === 0) {
-              this.errorMessage.set('Please try again later.');
-            } else {
-              this.errorMessage.set('Something went wrong. Please try again.');
-            }
-          },
-        });
-    } else {
+    if (this.authForm.invalid) {
       this.authForm.markAllAsTouched();
+      return;
     }
+
+    this.sendLoading.set(true);
+
+    this.sendResetEmail()
+      .pipe(finalize(() => this.sendLoading.set(false)))
+      .subscribe({
+        next: () => this.handleSuccess(),
+        error: (err) => this.handleError(err),
+      });
   }
 
   startTimer() {
@@ -110,13 +127,17 @@ export class ForgetPasswordComponent {
       });
   }
   resend() {
-    if (!this.canResend()) return;
-
-    if (this.resendCount() >= 3) return;
+    if (!this.canResend() || this.resendCount() >= 3) return;
 
     this.resendCount.update((value) => value + 1);
 
     this.resendLoading.set(true);
-    this.onSubmit();
+
+    this.sendResetEmail()
+      .pipe(finalize(() => this.resendLoading.set(false)))
+      .subscribe({
+        next: () => this.handleSuccess(),
+        error: (err) => this.handleError(err),
+      });
   }
 }

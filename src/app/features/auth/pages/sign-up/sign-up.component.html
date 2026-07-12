@@ -37,23 +37,7 @@
               </p>
             </div>
 
-            @if (getControl('name')?.errors && getControl('name')?.touched) {
-              <div
-                class="text-error bg-warning-container w-full p-form-error-x p-form-error-y rounded-sm shadow-sm mt-2 relative"
-              >
-                <ul class="list-none">
-                  @if (getControl('name')?.getError('required')) {
-                    <li>Input is required.</li>
-                  }
-                  @if (getControl('name')?.getError('minlength')) {
-                    <li>Input must be at least 3 characters long.</li>
-                  }
-                  @if (getControl('name')?.getError('maxlength')) {
-                    <li>Input must not exceed 50 characters.</li>
-                  }
-                </ul>
-              </div>
-            }
+            <app-error-forms [control]="authForm.get('name')"></app-error-forms>
           </div>
 
           <div>
@@ -72,20 +56,9 @@
               placeholder="yourname@company.com"
             />
 
-            @if (getControl('email')?.errors && getControl('email')?.touched) {
-              <div
-                class="text-error bg-warning-container w-full p-form-error-x p-form-error-y rounded-sm shadow-sm mt-2 relative"
-              >
-                <ul class="list-none">
-                  @if (getControl('email')?.getError('required')) {
-                    <li>Input is required.</li>
-                  }
-                  @if (getControl('email')?.getError('email')) {
-                    <li>Please enter a valid email address.</li>
-                  }
-                </ul>
-              </div>
-            }
+            <app-error-forms
+              [control]="authForm.get('email')"
+            ></app-error-forms>
           </div>
           <div>
             <label
@@ -103,68 +76,72 @@
               placeholder="e.g. Project Manager"
             />
           </div>
-          <div>
-            <div class="flex items-center gap-4">
-              <div>
-                <label
-                  for="password"
-                  class="font-bold text-dark-grey text-label uppercase tracking-wider"
-                >
-                  Password
-                </label>
-                <input
-                  formControlName="password"
-                  id="password"
-                  name="password"
-                  type="password"
-                  class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-                  placeholder="Password"
-                />
-              </div>
-              <div>
-                <label
-                  for="confirmPassword"
-                  class="font-bold text-dark-grey text-label uppercase tracking-wider"
-                >
-                  Confirm Password
-                </label>
-                <input
-                  formControlName="confirmPassword"
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type="password"
-                  class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-                  placeholder="Repeat your password"
-                />
-              </div>
+          <div class="flex sm:items-center flex-col sm:flex-row gap-4">
+            <div>
+              <label
+                for="password"
+                class="font-bold text-dark-grey text-label uppercase tracking-wider"
+              >
+                Password
+              </label>
+              <button type="button" (click)="showPassword()">
+                <span
+                  class="icon text-grey size-5 relative top-12 left-32"
+                  [class]="isShowPassword ? 'icon-showPass' : 'icon-eyeOff'"
+                ></span>
+              </button>
+              <input
+                formControlName="password"
+                id="password"
+                name="password"
+                [type]="isShowPassword ? 'password' : 'text'"
+                class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
+                placeholder="Password"
+              />
             </div>
-            <div
-              class="bg-container-valid rounded-lg p-4 mt-4 flex flex-col gap-2"
-            >
-              @for (rule of passwordRules; track rule.label) {
-                <p class="text-label text-label-grey">
-                  <i
-                    class="fa-regular"
-                    [class.text-check-success]="rule.test(passwordValue)"
-                    [class.fa-circle-check]="rule.test(passwordValue)"
-                    [class.fa-circle]="!rule.test(passwordValue)"
-                  ></i>
-                  {{ rule.label }}
-                </p>
-              }
-              @if (getControl('confirmPassword')?.value) {
-                <p class="text-label text-label-grey">
-                  <i
-                    class="fa-regular"
-                    [class.text-check-success]="!authForm.hasError('mismatch')"
-                    [class.fa-circle-check]="!authForm.hasError('mismatch')"
-                    [class.fa-circle]="authForm.hasError('mismatch')"
-                  ></i>
+            <div>
+              <label
+                for="confirmPassword"
+                class="font-bold text-dark-grey text-label uppercase tracking-wider"
+              >
+                Confirm Password
+              </label>
+              <input
+                formControlName="confirmPassword"
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
+                placeholder="Repeat your password"
+              />
+            </div>
+          </div>
+          <div
+            class="bg-container-valid rounded-lg p-4 mt-4 flex flex-col gap-2"
+          >
+            @for (rule of passwordRules; track rule.label) {
+              <div class="flex items-center gap-1 text-label text-label-grey">
+                <span
+                  class="icon size-3"
+                  [class.text-check-success]="rule.test(passwordValue)"
+                  [class.icon-selectedCircle]="rule.test(passwordValue)"
+                  [class.icon-circle]="!rule.test(passwordValue)"
+                ></span>
+                <span> {{ rule.label }}</span>
+              </div>
+            }
+            @if (getControl('confirmPassword')?.value) {
+              <div class="flex items-center gap-1 text-label text-label-grey">
+                <span
+                  class="icon size-3"
+                  [class.text-check-success]="!authForm.hasError('mismatch')"
+                  [class.icon-selectedCircle]="!authForm.hasError('mismatch')"
+                  [class.icon-circle]="authForm.hasError('mismatch')"
+                ></span>
 
-                  Passwords match
-                </p>
-              }
-            </div>
+                <span> Passwords match</span>
+              </div>
+            }
           </div>
 
           <div>
@@ -176,15 +153,9 @@
           </div>
         </div>
       </form>
-      <div class="pt-8">
-        <p class="text-grey text-body-14 text-center">
-          Already have an account?
-          <a
-            routerLink="/login"
-            class="text-primary font-semibold hover:underline"
-            >Log in</a
-          >
-        </p>
+      <div class="pt-8 text-sm flex justify-center items-center gap-1">
+        <p class="text-grey">Already have an account?</p>
+        <a routerLink="/login" class="text-main font-semibold">Log in</a>
       </div>
     </div>
   </div>

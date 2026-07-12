@@ -1,0 +1,10 @@
+@if (message()) {
+  <div
+    class="flex items-center gap-3 w-full p-4 rounded-lg shadow-sm"
+    [class]="style().classes"
+  >
+    <span class="icon size-5" [class]="style().icon"> </span>
+
+    <p>{{ message() }}</p>
+  </div>
+}

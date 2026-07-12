@@ -14,7 +14,7 @@
   --color-grey: #737685;
   --color-label-grey:#434654;
   --color-light-grey: #c3c6d6;
-  --color-success-bg: rgba(130, 249, 190, 0.2);
+  --color-success-container: rgba(130, 249, 190, 0.2);
   --color-b-nav:#041B3CB2;
   --color-error: #ba1a1a;
   --color-warning: #ffb300;
@@ -131,6 +131,9 @@ html, body {
 .icon-showPass {
   @include icon('/assets/icons/showPass.svg');
 }
+.icon-eyeOff {
+  @include icon('/assets/icons/eyeOff.svg');
+}
 .icon-circle {
   @include icon('/assets/icons/circle.svg');
 }
@@ -149,8 +152,14 @@ html, body {
 .icon-selectedCircle {
   @include icon('/assets/icons/selectedCircle.svg');
 }
+.icon-errorCircle {
+  @include icon('/assets/icons/errorCircle.svg');
+}
 .icon-solidSelcted {
   @include icon('/assets/icons/solidSelcted.svg');
+}
+.icon-solidError {
+  @include icon('/assets/icons/solidError.svg');
 }
 .icon-timer {
   @include icon('/assets/icons/timer.svg');

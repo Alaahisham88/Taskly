@@ -1,8 +1,6 @@
-<section
-  class="container m-auto flex flex-col items-center justify-center md:pb-12"
->
+<section class="flex flex-col items-center justify-center md:pb-12">
   <div
-    class="md:bg-white max-w-xl px-6 md:p-12 rounded-lg md:shadow-md flex flex-col gap-6"
+    class="md:bg-white max-w-lg px-6 md:p-12 rounded-lg md:shadow-md flex flex-col gap-6"
   >
     <div class="flex flex-col md:items-center gap-2">
       <h2 class="text-3xl font-semibold text-dark-grey">Welcome Back</h2>
@@ -26,9 +24,12 @@
               id="email"
               name="email"
               type="email"
-              class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
+              class="bg-surface-high mt-1 block w-full px-4 py-3.5 rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
               placeholder="youremail@company.com"
             />
+            <app-error-forms
+              [control]="authForm.get('email')"
+            ></app-error-forms>
           </div>
 
           <div>
@@ -38,27 +39,37 @@
             >
               Password
             </label>
+            <button type="button" (click)="showPassword()">
+              <span
+                class="icon text-grey size-5 relative top-12 left-57"
+                [class]="isShowPassword ? 'icon-showPass' : 'icon-eyeOff'"
+              ></span>
+            </button>
             <input
               formControlName="password"
               id="password"
               name="password"
-              type="password"
-              class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
+              [type]="isShowPassword ? 'password' : 'text'"
+              class="bg-surface-high mt-1 w-full block px-4 py-3.5 rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
               placeholder="Password"
             />
+
+            <app-error-forms
+              [control]="authForm.get('password')"
+            ></app-error-forms>
           </div>
 
-          <div class="flex items-center justify-between">
-            <label class="flex items-center gap-2 text-sm text-dark-grey">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2 text-dark-grey">
               <input
                 type="checkbox"
                 formControlName="rememberMe"
-                class="h-4 w-4 rounded-xs border-border-light bg-surface-low accent-primary"
+                class="h-4 w-4 rounded-xs border border-label-grey bg-surface-low accent-main"
               />
-
               <span>Remember me</span>
-            </label>
-            <a routerLink="/forgot-password" class="text-primary">
+            </div>
+
+            <a routerLink="/forgot-password" class="text-main">
               Forgot Password?
             </a>
           </div>
@@ -70,22 +81,17 @@
               Log In
             </button>
           </div>
+          @if (message()) {
+            <app-alert [type]="message()!.type" [message]="message()!.text" />
+          }
         </div>
-
-        @if (errorMessage) {
-          <div
-            class="text-error bg-warning-container w-full p-form-error-x p-form-error-y rounded-sm shadow-sm mt-2"
-          >
-            {{ errorMessage }}
-          </div>
-        }
       </form>
       <div class="pt-8">
         <p class="text-grey text-body-14 text-center">
           Don't have an account?
           <a
             routerLink="/sign-up"
-            class="text-primary font-semibold hover:underline"
+            class="text-main font-semibold hover:underline"
             >Sign Up</a
           >
         </p>

@@ -11,15 +11,18 @@ import { Router, RouterLink } from '@angular/router';
 import { AUTH_CONSTANTS } from '../../../../core/constants/auth.constants';
 import { SignUpRequest } from '../../models/signUp.interface';
 import { LogInResponse } from '../../models/logIn.interface';
+import { ErrorFormsComponent } from '../../../../shared/components/error-forms/error-forms.component';
 
 @Component({
   selector: 'app-sign-up',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ErrorFormsComponent],
   templateUrl: './sign-up.component.html',
   styleUrl: './sign-up.component.scss',
 })
 export class SignUpComponent {
+  isShowPassword = true;
+
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly authAPIsService = inject(AuthAPIsService);
@@ -72,10 +75,6 @@ export class SignUpComponent {
       label: 'One special character',
       test: (v: string) => /[!@#$%^&*]/.test(v),
     },
-    {
-      label: 'No spaces',
-      test: (v: string) => !/\s/.test(v),
-    },
   ];
 
   getControl(controlName: string) {
@@ -114,5 +113,9 @@ export class SignUpComponent {
     } else {
       this.authForm.markAllAsTouched();
     }
+  }
+
+  showPassword() {
+    this.isShowPassword = !this.isShowPassword;
   }
 }
