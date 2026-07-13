@@ -3,22 +3,20 @@
   <div class="header flex flex-col gap-4 mb-8">
     <!-- Breadcrumb -->
     <nav class="flex items-center gap-2 text-sm text-extra-grey">
-      <a routerLink="/project" class="hover:text-primary transition-colors"
+      <a
+        routerLink="/project"
+        routerLinkActive="text-main"
+        class="hover:text-main transition-colors"
         >Projects</a
       >
-      <svg
-        width="8"
-        height="12"
-        viewBox="0 0 8 12"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+      <span class="icon icon-rightOpen w-2 h-2"></span>
+
+      <a
+        routerLink="/project/mambers"
+        routerLinkActive="text-main"
+        class="hover:text-main transition-colors"
+        >Members</a
       >
-        <path
-          d="M2 12L0 10.225L4.225 6L0 1.775L2 0L8 6L2 12Z"
-          fill="currentColor"
-        />
-      </svg>
-      <span class="text-dark-grey">Members</span>
     </nav>
 
     <div class="flex items-center justify-between">
@@ -99,7 +97,7 @@
             <!-- Member -->
             <div class="flex items-center gap-3">
               <div
-                class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm shrink-0"
+                class="w-10 h-10 rounded-full bg-main text-white flex items-center justify-center font-semibold text-sm shrink-0"
               >
                 {{ getInitials(member.metadata.name) }}
               </div>

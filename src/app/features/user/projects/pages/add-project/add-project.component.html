@@ -1,32 +1,20 @@
 <section class="container m-auto flex flex-col">
   <app-toast></app-toast>
   <div class="header flex flex-col gap-4">
-    <div class="heading-links flex items-center gap-2">
+    <div class="heading-links flex items-center gap-2 text-label-grey">
       <a
         routerLink="/projects"
-        routerLinkActive="text-primary opacity-100"
-        class="text-label-grey opacity-60 hover:text-pimary font-bold uppercase tracking-wider text-xs"
+        routerLinkActive="text-main opacity-100"
+        class="opacity-60 hover:text-main font-bold uppercase tracking-wider text-xs"
       >
         Projects
       </a>
-      <svg
-        width="4"
-        height="6"
-        viewBox="0 0 4 6"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M2.3 3L0 0.7L0.7 0L3.7 3L0.7 6L0 5.3L2.3 3Z"
-          fill="#434654"
-          fill-opacity="0.4"
-        />
-      </svg>
+      <span class="icon icon-rightOpen w-2 h-2"></span>
 
       <a
         routerLink="/project/add"
-        routerLinkActive="text-primary opacity-100"
-        class="text-label-grey opacity-60 hover:text-pimary font-bold uppercase tracking-wider text-xs"
+        routerLinkActive="text-main opacity-100"
+        class="opacity-60 hover:text-main font-bold uppercase tracking-wider text-xs"
       >
         Add new Project
       </a>

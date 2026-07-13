@@ -3,29 +3,21 @@
   <div class="header flex flex-col gap-4">
     <div class="heading-links flex items-center gap-2">
       <a
-        routerLink="/projects"
-        routerLinkActive="text-primary opacity-100"
-        class="text-label-grey opacity-60 hover:text-pimary font-bold uppercase tracking-wider text-xs"
+        routerLink="/project"
+        routerLinkActive="text-main opacity-100"
+        class="text-label-grey opacity-60 hover:text-main font-bold uppercase tracking-wider text-xs"
       >
         Projects
       </a>
-      <svg
-        width="4"
-        height="6"
-        viewBox="0 0 4 6"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M2.3 3L0 0.7L0.7 0L3.7 3L0.7 6L0 5.3L2.3 3Z"
-          fill="#434654"
-          fill-opacity="0.4"
-        />
-      </svg>
+      <span class="icon icon-rightOpen w-2 h-2"></span>
 
-      <span class="text-label-grey opacity-60 font-bold uppercase tracking-wider text-xs">
+      <a
+        routerLink="/project/edit"
+        routerLinkActive="text-main opacity-100"
+        class="text-label-grey opacity-60 hover:text-main font-bold uppercase tracking-wider text-xs"
+      >
         Edit Project
-      </span>
+      </a>
     </div>
     <h2 class="text-4xl font-semibold text-dark-grey">Edit Project</h2>
   </div>
@@ -42,7 +34,9 @@
     <div
       class="md:bg-white max-w-2xl mt-10 rounded-lg md:shadow-md flex flex-col m-auto"
     >
-      <div class="flex items-center gap-4 p-8 pb-10 border-b border-border-light">
+      <div
+        class="flex items-center gap-4 p-8 pb-10 border-b border-border-light"
+      >
         <div class="p-4 rounded-sm bg-surface-high">
           <svg
             width="22"
@@ -134,7 +128,9 @@
                         fill="#BA1A1A"
                       />
                     </svg>
-                    <span>Project name must be no more than 50 characters.</span>
+                    <span
+                      >Project name must be no more than 50 characters.</span
+                    >
                   }
                 </div>
               }
