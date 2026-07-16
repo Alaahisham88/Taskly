@@ -1,22 +1,21 @@
 import { Component, inject } from '@angular/core';
-import { Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { RouterLinkActive, RouterLink, Router } from '@angular/router';
-import { UserService } from '../../services/user.service';
-import { ToastService } from '../../../../../shared/services/toast.service';
-import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
-import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AUTH_CONSTANTS } from '../../../../../core/constants/auth.constants';
-import { BreadCrumbComponent } from '../../../../../shared/components/bread-crumb/bread-crumb.component';
+import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
+import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
+import { ToastService } from '../../../../../shared/services/toast.service';
+import { UserService } from '../../services/user.service';
 @Component({
   selector: 'app-add-project',
   standalone: true,
   imports: [
-    RouterLinkActive,
     RouterLink,
     ReactiveFormsModule,
     ToastComponent,
     FormInputComponent,
-    BreadCrumbComponent,
+    PageHeaderComponent,
   ],
   templateUrl: './add-project.component.html',
   styleUrl: './add-project.component.scss',
@@ -35,7 +34,7 @@ export class AddProjectComponent {
     description: ['', [Validators.maxLength(500)]],
   });
 
-  breadcrumbItems = [
+  headerBreadcrumbs = [
     {
       label: 'Projects',
       link: '/project',
