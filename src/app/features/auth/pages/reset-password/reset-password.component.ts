@@ -9,11 +9,22 @@ import {
 import { AuthService } from '../../services/auth-service.service';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs/internal/operators/finalize';
+import {
+  AlertMessage,
+  AlertComponent,
+} from '../../../../shared/components/alert/alert.component';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    AlertComponent,
+    FormInputComponent,
+  ],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.scss',
 })
@@ -24,8 +35,8 @@ export class ResetPasswordComponent implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
   isValidLink = signal(true);
   loading = signal(false);
-  successMessage = signal('');
-  errorMessage = signal('');
+  message = signal<AlertMessage | null>(null);
+
   ngOnInit() {
     const token = this.authService.getRecoveryToken();
 
@@ -92,10 +103,29 @@ export class ResetPasswordComponent implements OnInit {
           mismatch: true,
         };
   }
-  onSubmit() {
-    this.successMessage.set('');
-    this.errorMessage.set('');
 
+  private handleSuccess() {
+    this.message.set({
+      type: 'success',
+      text: 'Your password has been updated successfully. You can now log in',
+    });
+  }
+
+  private handleError(err: HttpErrorResponse) {
+    if (err.status === 0) {
+      this.message.set({
+        type: 'error',
+        text: 'Please try again later.',
+      });
+    } else {
+      this.message.set({
+        type: 'error',
+        text: 'Invalid or expired reset link.',
+      });
+    }
+  }
+
+  onSubmit() {
     if (this.authForm.invalid) {
       this.authForm.markAllAsTouched();
       return;
@@ -104,7 +134,10 @@ export class ResetPasswordComponent implements OnInit {
     const token = this.authService.getRecoveryToken();
 
     if (!token) {
-      this.errorMessage.set('Invalid or expired reset link.');
+      this.message.set({
+        type: 'error',
+        text: 'Invalid or expired reset link.',
+      });
       return;
     }
 
@@ -117,10 +150,7 @@ export class ResetPasswordComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => {
-          this.successMessage.set(
-            'Your password has been updated successfully. You can now log in',
-          );
-
+          this.handleSuccess();
           this.authService.clearRecoveryToken();
 
           setTimeout(() => {
@@ -129,11 +159,7 @@ export class ResetPasswordComponent implements OnInit {
         },
 
         error: (err) => {
-          if (err.status === 0) {
-            this.errorMessage.set('Please try again later.');
-          } else {
-            this.errorMessage.set('Invalid or expired reset link.');
-          }
+          this.handleError(err);
         },
       });
   }

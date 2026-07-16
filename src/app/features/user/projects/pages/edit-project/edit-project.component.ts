@@ -10,11 +10,18 @@ import { UserService } from '../../services/user.service';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
 import { Project } from '../../../models/project';
+import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
 
 @Component({
   selector: 'app-edit-project',
   standalone: true,
-  imports: [ReactiveFormsModule, ToastComponent, RouterLink, RouterLinkActive],
+  imports: [
+    ReactiveFormsModule,
+    ToastComponent,
+    RouterLink,
+    RouterLinkActive,
+    FormInputComponent,
+  ],
   templateUrl: './edit-project.component.html',
   styleUrl: './edit-project.component.scss',
 })
@@ -99,6 +106,6 @@ export class EditProjectComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['/projects']);
+    this.router.navigate(['/project']);
   }
 }

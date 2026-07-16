@@ -1,6 +1,6 @@
 <section class="flex flex-col items-center justify-center md:pb-12">
   <div
-    class="md:bg-white max-w-lg px-6 md:p-12 rounded-lg md:shadow-md flex flex-col gap-6"
+    class="md:bg-white max-w-120 px-6 md:p-12 rounded-lg md:shadow-md flex flex-col gap-6"
   >
     <div class="flex flex-col md:items-center gap-2">
       <h2 class="text-3xl font-semibold text-dark-grey">Welcome Back</h2>
@@ -12,52 +12,28 @@
     <div class="pb-4">
       <form [formGroup]="authForm" (ngSubmit)="onSubmit()">
         <div class="flex flex-col gap-6">
-          <div>
-            <label
-              for="email"
-              class="font-bold text-dark-grey text-label uppercase tracking-wider"
-            >
-              Email
-            </label>
-            <input
-              formControlName="email"
-              id="email"
-              name="email"
-              type="email"
-              class="bg-surface-high mt-1 block w-full px-4 py-3.5 rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-              placeholder="youremail@company.com"
-            />
-            <app-error-forms
-              [control]="authForm.get('email')"
-            ></app-error-forms>
-          </div>
+          <app-form-input
+            id="email"
+            name="email"
+            label="Email"
+            type="email"
+            placeholder="yourname@company.com"
+            autocomplete="email"
+            [control]="authForm.controls.email"
+          >
+          </app-form-input>
 
-          <div>
-            <label
-              for="password"
-              class="font-bold text-dark-grey text-label uppercase tracking-wider"
-            >
-              Password
-            </label>
-            <button type="button" (click)="showPassword()">
-              <span
-                class="icon text-grey size-5 relative top-12 left-57"
-                [class]="isShowPassword ? 'icon-showPass' : 'icon-eyeOff'"
-              ></span>
-            </button>
-            <input
-              formControlName="password"
-              id="password"
-              name="password"
-              [type]="isShowPassword ? 'password' : 'text'"
-              class="bg-surface-high mt-1 w-full block px-4 py-3.5 rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-              placeholder="Password"
-            />
-
-            <app-error-forms
-              [control]="authForm.get('password')"
-            ></app-error-forms>
-          </div>
+          <app-form-input
+            id="password"
+            name="password"
+            label="Password"
+            type="password"
+            placeholder="Password"
+            [control]="authForm.controls.password"
+            [showPasswordToggle]="true"
+            [showErrors]="true"
+          >
+          </app-form-input>
 
           <div class="flex items-center justify-between text-sm">
             <div class="flex items-center gap-2 text-dark-grey">

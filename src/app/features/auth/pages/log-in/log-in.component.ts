@@ -2,13 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AUTH_CONSTANTS } from '../../../../core/constants/auth.constants';
+import {
+  AlertComponent,
+  AlertMessage,
+} from '../../../../shared/components/alert/alert.component';
+import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 import { AuthAPIsService } from '../../services/auth-apis.service';
 import { AuthService } from '../../services/auth-service.service';
-import { ErrorFormsComponent } from '../../../../shared/components/error-forms/error-forms.component';
-import {
-  AlertMessage,
-  AlertComponent,
-} from '../../../../shared/components/alert/alert.component';
 
 @Component({
   selector: 'app-log-in',
@@ -16,14 +16,14 @@ import {
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    ErrorFormsComponent,
+
     AlertComponent,
+    FormInputComponent,
   ],
   templateUrl: './log-in.component.html',
   styleUrl: './log-in.component.scss',
 })
 export class LogInComponent {
-  isShowPassword = true;
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly authAPIsService = inject(AuthAPIsService);
@@ -78,9 +78,5 @@ export class LogInComponent {
     } else {
       this.authForm.markAllAsTouched();
     }
-  }
-
-  showPassword() {
-    this.isShowPassword = !this.isShowPassword;
   }
 }
