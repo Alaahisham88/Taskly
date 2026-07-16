@@ -1,0 +1,22 @@
+<div class="flex items-center gap-2 text-label-grey">
+  @for (item of items(); track $index) {
+    @if (item.link) {
+      <a
+        [routerLink]="item.link"
+        routerLinkActive="text-main opacity-100"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="opacity-60 hover:text-main hover:opacity-100 font-bold uppercase tracking-wider text-xs"
+      >
+        {{ item.label }}
+      </a>
+    } @else {
+      <span class="text-main font-bold uppercase tracking-wider text-xs">
+        {{ item.label }}
+      </span>
+    }
+
+    @if (!$last) {
+      <span class="icon icon-rightOpen w-2 h-2 opacity-60"></span>
+    }
+  }
+</div>

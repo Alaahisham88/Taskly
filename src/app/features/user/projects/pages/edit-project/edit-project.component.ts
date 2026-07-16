@@ -1,16 +1,16 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  Router,
   ActivatedRoute,
+  Router,
   RouterLink,
   RouterLinkActive,
 } from '@angular/router';
-import { UserService } from '../../services/user.service';
-import { ToastService } from '../../../../../shared/services/toast.service';
-import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
-import { Project } from '../../../models/project';
 import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
+import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
+import { ToastService } from '../../../../../shared/services/toast.service';
+import { UserService } from '../../services/user.service';
+import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-edit-project',
@@ -21,6 +21,7 @@ import { FormInputComponent } from '../../../../../shared/components/form-input/
     RouterLink,
     RouterLinkActive,
     FormInputComponent,
+    PageHeaderComponent,
   ],
   templateUrl: './edit-project.component.html',
   styleUrl: './edit-project.component.scss',
@@ -54,6 +55,20 @@ export class EditProjectComponent implements OnInit {
       this.loading = false;
     }
   }
+
+  headerBreadcrumbs = [
+    {
+      label: 'Projects',
+      link: '/project',
+    },
+    {
+      label: 'Project Title',
+      link: 'project/:projectId',
+    },
+    {
+      label: 'Edit',
+    },
+  ];
 
   loadProject(): void {
     this.userService.getProjectById(this.projectId!).subscribe({

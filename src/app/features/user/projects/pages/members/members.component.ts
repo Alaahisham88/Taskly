@@ -10,6 +10,7 @@ import { UserService } from '../../services/user.service';
 import { Member } from '../../../models/project';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-members',
@@ -20,6 +21,7 @@ import { ErrorStateComponent } from '../../../../../shared/components/error-stat
     ErrorStateComponent,
     RouterLink,
     RouterLinkActive,
+    PageHeaderComponent,
   ],
   templateUrl: './members.component.html',
   styleUrl: './members.component.scss',
@@ -46,6 +48,20 @@ export class MembersComponent implements OnInit {
       this.loading = false;
     }
   }
+
+  headerBreadcrumbs = [
+    {
+      label: 'Projects',
+      link: '/project',
+    },
+    {
+      label: 'Project Title',
+      link: 'project/:projectId',
+    },
+    {
+      label: 'Members',
+    },
+  ];
 
   loadMembers(): void {
     this.loading = true;

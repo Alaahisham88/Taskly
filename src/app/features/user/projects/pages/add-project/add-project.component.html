@@ -1,26 +1,9 @@
 <section class="container m-auto flex flex-col">
   <app-toast></app-toast>
-  <div class="header flex flex-col gap-4">
-    <div class="heading-links flex items-center gap-2 text-label-grey">
-      <a
-        routerLink="/projects"
-        routerLinkActive="text-main opacity-100"
-        class="opacity-60 hover:text-main font-bold uppercase tracking-wider text-xs"
-      >
-        Projects
-      </a>
-      <span class="icon icon-rightOpen w-2 h-2"></span>
-
-      <a
-        routerLink="/project/add"
-        routerLinkActive="text-main opacity-100"
-        class="opacity-60 hover:text-main font-bold uppercase tracking-wider text-xs"
-      >
-        Add new Project
-      </a>
-    </div>
-    <h2 class="text-4xl font-semibold text-dark-grey">Add New Project</h2>
-  </div>
+  <app-page-header
+    [title]="'Add New Project'"
+    [breadcrumbs]="headerBreadcrumbs"
+  />
   <div
     class="md:bg-white max-w-2xl mt-10 rounded-lg md:shadow-md flex flex-col m-auto"
   >
