@@ -1,16 +1,16 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription, finalize, interval } from 'rxjs';
 import { AUTH_CONSTANTS } from '../../../../core/constants/auth.constants';
-import { AuthAPIsService } from '../../services/auth-apis.service';
-import { HttpErrorResponse } from '@angular/common/http';
 import {
-  AlertMessage,
   AlertComponent,
+  AlertMessage,
 } from '../../../../shared/components/alert/alert.component';
-import { ErrorFormsComponent } from '../../../../shared/components/error-forms/error-forms.component';
+import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
+import { AuthAPIsService } from '../../services/auth-apis.service';
 
 @Component({
   selector: 'app-forget-password',
@@ -19,7 +19,8 @@ import { ErrorFormsComponent } from '../../../../shared/components/error-forms/e
     ReactiveFormsModule,
     RouterLink,
     AlertComponent,
-    ErrorFormsComponent,
+
+    FormInputComponent,
   ],
   templateUrl: './forget-password.component.html',
   styleUrl: './forget-password.component.scss',

@@ -1,28 +1,22 @@
 import { Component, inject } from '@angular/core';
-import { AuthAPIsService } from '../../services/auth-apis.service';
 import {
   AbstractControl,
   FormBuilder,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { AuthService } from '../../services/auth-service.service';
 import { Router, RouterLink } from '@angular/router';
 import { AUTH_CONSTANTS } from '../../../../core/constants/auth.constants';
-import { SignUpRequest } from '../../models/signUp.interface';
-import { LogInResponse } from '../../models/logIn.interface';
-import { ErrorFormsComponent } from '../../../../shared/components/error-forms/error-forms.component';
 import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
+import { LogInResponse } from '../../models/logIn.interface';
+import { SignUpRequest } from '../../models/signUp.interface';
+import { AuthAPIsService } from '../../services/auth-apis.service';
+import { AuthService } from '../../services/auth-service.service';
 
 @Component({
   selector: 'app-sign-up',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    ErrorFormsComponent,
-    FormInputComponent,
-  ],
+  imports: [ReactiveFormsModule, RouterLink, FormInputComponent],
   templateUrl: './sign-up.component.html',
   styleUrl: './sign-up.component.scss',
 })

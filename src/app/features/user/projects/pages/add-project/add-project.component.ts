@@ -1,19 +1,28 @@
 import { Component, inject } from '@angular/core';
 import { Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { RouterLinkActive, RouterLink } from '@angular/router';
+import { RouterLinkActive, RouterLink, Router } from '@angular/router';
 import { UserService } from '../../services/user.service';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
+import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
+import { AUTH_CONSTANTS } from '../../../../../core/constants/auth.constants';
 @Component({
   selector: 'app-add-project',
   standalone: true,
-  imports: [RouterLinkActive, RouterLink, ReactiveFormsModule, ToastComponent],
+  imports: [
+    RouterLinkActive,
+    RouterLink,
+    ReactiveFormsModule,
+    ToastComponent,
+    FormInputComponent,
+  ],
   templateUrl: './add-project.component.html',
   styleUrl: './add-project.component.scss',
 })
 export class AddProjectComponent {
   private readonly userService = inject(UserService);
   private readonly toastService = inject(ToastService);
+  private readonly route = inject(Router);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   addProjectForm = this.fb.group({
@@ -28,24 +37,6 @@ export class AddProjectComponent {
     return this.addProjectForm.get(controlName);
   }
 
-  // get nameValue(): string {
-  //   return this.getControl('name')?.value ?? '';
-  // }
-
-  // nameRules = [
-  //   {
-  //     label: 'Project name is required.',
-  //   },
-  //   {
-  //     label: 'Project name must be at least 3 characters.',
-  //     test: (v: string) => v.length >= 3,
-  //   },
-  //   {
-  //     label: 'Project name must not exceed 50 characters.',
-  //     test: (v: string) => v.length <= 50,
-  //   },
-  // ];
-
   onSubmit() {
     if (this.addProjectForm.valid) {
       this.userService
@@ -55,6 +46,7 @@ export class AddProjectComponent {
             console.log('Project created successfully:', response);
             this.toastService.success('Project created successfully');
             this.addProjectForm.reset();
+            this.route.navigate([AUTH_CONSTANTS.ROUTES.PROJECT]);
           },
           error: (error) => {
             this.toastService.error(

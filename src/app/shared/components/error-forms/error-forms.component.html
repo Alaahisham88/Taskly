@@ -15,6 +15,9 @@
       @if (control?.getError('maxlength')) {
         <li>Input must not exceed 50 characters.</li>
       }
+      @if (control?.getError('pattern')) {
+        <li>Project name contains invalid characters.</li>
+      }
     </ul>
   </div>
 }
