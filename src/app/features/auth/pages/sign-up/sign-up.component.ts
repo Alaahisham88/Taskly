@@ -12,17 +12,21 @@ import { AUTH_CONSTANTS } from '../../../../core/constants/auth.constants';
 import { SignUpRequest } from '../../models/signUp.interface';
 import { LogInResponse } from '../../models/logIn.interface';
 import { ErrorFormsComponent } from '../../../../shared/components/error-forms/error-forms.component';
+import { FormInputComponent } from '../../../../shared/components/form-input/form-input.component';
 
 @Component({
   selector: 'app-sign-up',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ErrorFormsComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    ErrorFormsComponent,
+    FormInputComponent,
+  ],
   templateUrl: './sign-up.component.html',
   styleUrl: './sign-up.component.scss',
 })
 export class SignUpComponent {
-  isShowPassword = true;
-
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly authAPIsService = inject(AuthAPIsService);
@@ -113,9 +117,5 @@ export class SignUpComponent {
     } else {
       this.authForm.markAllAsTouched();
     }
-  }
-
-  showPassword() {
-    this.isShowPassword = !this.isShowPassword;
   }
 }

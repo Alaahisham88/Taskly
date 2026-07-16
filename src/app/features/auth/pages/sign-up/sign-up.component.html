@@ -16,105 +16,61 @@
     <div class="pb-4">
       <form [formGroup]="authForm" (ngSubmit)="onSubmit()">
         <div class="flex flex-col gap-6">
-          <div>
-            <label
-              for="name"
-              class="font-bold text-dark-grey text-label uppercase tracking-wider"
-            >
-              Name
-            </label>
-            <input
-              formControlName="name"
-              id="name"
-              name="name"
-              type="text"
-              class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-              placeholder="Enter your full name"
-            />
-            <div class="px-1 mt-1">
-              <p class="text-light-grey text-label">
-                3-50 characters, letters only.
-              </p>
-            </div>
+          <app-form-input
+            id="name"
+            type="text"
+            name="name"
+            label="Name"
+            placeholder="Enter your full name"
+            [control]="authForm.controls.name"
+            hint="3-50 characters, letters only."
+          ></app-form-input>
 
-            <app-error-forms [control]="authForm.get('name')"></app-error-forms>
-          </div>
+          <app-form-input
+            id="email"
+            name="email"
+            label="Email"
+            type="email"
+            placeholder="yourname@company.com"
+            autocomplete="email"
+            [control]="authForm.controls.email"
+          >
+          </app-form-input>
+          <app-form-input
+            id="title"
+            name="title"
+            label="job title (optional)"
+            type="text"
+            placeholder="e.g. Project Manager"
+            [control]="authForm.controls.title"
+          >
+          </app-form-input>
 
-          <div>
-            <label
-              for="email"
-              class="font-bold text-dark-grey text-label uppercase tracking-wider"
-            >
-              Email
-            </label>
-            <input
-              formControlName="email"
-              id="email"
-              name="email"
-              type="email"
-              class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-              placeholder="yourname@company.com"
-            />
-
-            <app-error-forms
-              [control]="authForm.get('email')"
-            ></app-error-forms>
-          </div>
-          <div>
-            <label
-              for="title"
-              class="font-bold text-dark-grey text-label uppercase tracking-wider"
-            >
-              job title (optional)
-            </label>
-            <input
-              formControlName="title"
-              id="title"
-              name="title"
-              type="text"
-              class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-              placeholder="e.g. Project Manager"
-            />
-          </div>
           <div class="flex sm:items-center flex-col sm:flex-row gap-4">
-            <div>
-              <label
-                for="password"
-                class="font-bold text-dark-grey text-label uppercase tracking-wider"
-              >
-                Password
-              </label>
-              <button type="button" (click)="showPassword()">
-                <span
-                  class="icon text-grey size-5 relative top-12 left-32"
-                  [class]="isShowPassword ? 'icon-showPass' : 'icon-eyeOff'"
-                ></span>
-              </button>
-              <input
-                formControlName="password"
-                id="password"
-                name="password"
-                [type]="isShowPassword ? 'password' : 'text'"
-                class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-                placeholder="Password"
-              />
-            </div>
-            <div>
-              <label
-                for="confirmPassword"
-                class="font-bold text-dark-grey text-label uppercase tracking-wider"
-              >
-                Confirm Password
-              </label>
-              <input
-                formControlName="confirmPassword"
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
-                placeholder="Repeat your password"
-              />
-            </div>
+            <app-form-input
+              id="password"
+              name="password"
+              label="Password"
+              type="password"
+              placeholder="Password"
+              autocomplete="new-password"
+              [control]="authForm.controls.password"
+              [showPasswordToggle]="true"
+              [showErrors]="false"
+            >
+            </app-form-input>
+            <app-form-input
+              id="confirmPassword"
+              name="confirmPassword"
+              label="Confirm Password"
+              type="password"
+              placeholder="Repeat your password"
+              autocomplete="new-password"
+              [control]="authForm.controls.confirmPassword"
+              [showPasswordToggle]="false"
+              [showErrors]="false"
+            >
+            </app-form-input>
           </div>
           <div
             class="bg-container-valid rounded-lg p-4 mt-4 flex flex-col gap-2"
