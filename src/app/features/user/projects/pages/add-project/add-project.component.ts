@@ -6,6 +6,7 @@ import { ToastService } from '../../../../../shared/services/toast.service';
 import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
 import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
 import { AUTH_CONSTANTS } from '../../../../../core/constants/auth.constants';
+import { BreadCrumbComponent } from '../../../../../shared/components/bread-crumb/bread-crumb.component';
 @Component({
   selector: 'app-add-project',
   standalone: true,
@@ -15,6 +16,7 @@ import { AUTH_CONSTANTS } from '../../../../../core/constants/auth.constants';
     ReactiveFormsModule,
     ToastComponent,
     FormInputComponent,
+    BreadCrumbComponent,
   ],
   templateUrl: './add-project.component.html',
   styleUrl: './add-project.component.scss',
@@ -32,6 +34,16 @@ export class AddProjectComponent {
     ],
     description: ['', [Validators.maxLength(500)]],
   });
+
+  breadcrumbItems = [
+    {
+      label: 'Projects',
+      link: '/project',
+    },
+    {
+      label: 'Add New Project',
+    },
+  ];
 
   getControl(controlName: string) {
     return this.addProjectForm.get(controlName);
