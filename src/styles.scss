@@ -207,11 +207,14 @@ body{
   @include icon('/assets/icons/architecture.svg');
 }
 
-
 .form-label{
   font-weight: 700;
   color:#4F5F7B ;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 1.1px;
+}
+.icon-Vector {
+  @include icon('/assets/icons/Vector.svg');
+
 }
