@@ -66,38 +66,34 @@
             <div class="grid grid-cols-2 gap-8">
               <div class="flex flex-col gap-4">
                 <label class="form-label" for="assignee">assignee</label>
-                <app-form-input
-                  id="assignee"
-                  type="text"
-                  name="assignee"
-                  placeholder="e.g. Structural Foundation Phase"
+                <app-select-input
                   [control]="addEpicForm.controls.assignee"
-                ></app-form-input>
+                  [options]="membersOptions"
+                  placeholder="Select assignee"
+                />
               </div>
               <div class="flex flex-col gap-4">
                 <label class="form-label" for="deadline">deadline</label>
-                <app-form-input
-                  id="deadline"
-                  type="text"
-                  name="deadline"
-                  placeholder="e.g. Structural Foundation Phase"
+                <app-date-input
                   [control]="addEpicForm.controls.deadline"
-                ></app-form-input>
+                  [min]="today"
+                />
               </div>
             </div>
 
-            <div class="flex items-center justify-between mt-8 pt-4">
+            <div class="flex justify-end items-center gap-4 pt-8">
               <button
                 type="button"
-                class="text-sm text-extra-grey hover:text-main font-bold"
+                class="text-sm py-3 px-8 text-extra-grey hover:text-main font-bold"
               >
                 Cancel
               </button>
 
               <button
                 type="submit"
-                class="bg-primary-gradient shadow-card text-white text-sm font-bold py-button-y px-button-x rounded-sm cursor-pointer"
+                class="bg-primary-gradient shadow-card text-white text-sm font-bold py-3 px-10 rounded-sm cursor-pointer"
               >
+                Create Epic
                 <!-- @if (submitting) {
                   Saving...
                 } @else {
@@ -107,15 +103,6 @@
             </div>
           </div>
         </form>
-      </div>
-
-      <div class="bg-surface-low p-6 flex items-center gap-3">
-        <span class="icon icon-tip size-4.5 text-extra-grey"></span>
-
-        <p class="text-xs text-extra-grey">
-          <span class="font-bold">Note:</span> Changes will be saved immediately
-          and affect all project members.
-        </p>
       </div>
     </div>
   }

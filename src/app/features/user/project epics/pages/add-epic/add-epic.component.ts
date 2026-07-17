@@ -6,6 +6,11 @@ import { UserService } from '../../../projects/services/user.service';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import {
+  SelectInputComponent,
+  SelectOption,
+} from '../../../../../shared/components/select-input/select-input.component';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
 
 @Component({
   selector: 'app-add-epic',
@@ -15,6 +20,8 @@ import { ActivatedRoute, Router } from '@angular/router';
     PageHeaderComponent,
     FormInputComponent,
     ReactiveFormsModule,
+    SelectInputComponent,
+    DateInputComponent,
   ],
   templateUrl: './add-epic.component.html',
   styleUrl: './add-epic.component.scss',
@@ -28,6 +35,17 @@ export class AddEpicComponent {
 
   loading = false;
   error: string | null = null;
+  today = new Date().toISOString().split('T')[0];
+  membersOptions: SelectOption[] = [
+    {
+      label: 'Ahmed',
+      value: '1',
+    },
+    {
+      label: 'Sara',
+      value: '2',
+    },
+  ];
   headerBreadcrumbs = [
     {
       label: 'Projects',
