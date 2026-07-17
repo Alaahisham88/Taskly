@@ -13,5 +13,8 @@ import {
 })
 export class PageHeaderComponent {
   title = input.required<string>();
+
+  description = input('');
+
   breadcrumbs = input.required<BreadcrumbItem[]>();
 }

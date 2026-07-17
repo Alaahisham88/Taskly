@@ -10,8 +10,6 @@ import { ErrorFormsComponent } from '../error-forms/error-forms.component';
   styleUrl: './form-input.component.scss',
 })
 export class FormInputComponent {
-  label = input('');
-
   placeholder = input('');
 
   type = input<'text' | 'email' | 'password'>('text');
