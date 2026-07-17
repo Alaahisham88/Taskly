@@ -11,7 +11,7 @@ import { ToastComponent } from '../../../../../shared/components/toast/toast.com
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { UserService } from '../../services/user.service';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
-import { SelectInputComponent } from '../../../../../shared/components/select-input/select-input.component';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
 
 @Component({
   selector: 'app-edit-project',
@@ -23,7 +23,7 @@ import { SelectInputComponent } from '../../../../../shared/components/select-in
     RouterLinkActive,
     FormInputComponent,
     PageHeaderComponent,
-    SelectInputComponent,
+    DateInputComponent,
   ],
   templateUrl: './edit-project.component.html',
   styleUrl: './edit-project.component.scss',
@@ -41,19 +41,7 @@ export class EditProjectComponent implements OnInit {
       [Validators.required, Validators.minLength(3), Validators.maxLength(50)],
     ],
     description: ['', [Validators.maxLength(500)]],
-    assignee_id: [''],
   });
-
-  membersOptions = [
-    {
-      label: 'Ahmed',
-      value: '1',
-    },
-    {
-      label: 'Sara',
-      value: '2',
-    },
-  ];
 
   projectId: string | null = null;
   loading = true;
