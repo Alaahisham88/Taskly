@@ -1,0 +1,25 @@
+import { Component, input } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ErrorFormsComponent } from '../error-forms/error-forms.component';
+
+export interface SelectOption {
+  label: string;
+  value: string;
+}
+
+@Component({
+  selector: 'app-select-input',
+  standalone: true,
+  imports: [ErrorFormsComponent, ReactiveFormsModule],
+  templateUrl: './select-input.component.html',
+  styleUrl: './select-input.component.scss',
+})
+export class SelectInputComponent {
+  placeholder = input('Select');
+
+  options = input<SelectOption[]>([]);
+
+  control = input.required<FormControl>();
+
+  showErrors = input(true);
+}

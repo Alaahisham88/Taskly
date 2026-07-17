@@ -74,6 +74,12 @@
               </div>
             </div>
 
+            <app-select-input
+              [control]="editProjectForm.controls.assignee_id"
+              [options]="membersOptions"
+              placeholder="Select assignee"
+            />
+
             <div class="flex items-center justify-between mt-8 pt-4">
               <button
                 type="button"

@@ -1,0 +1,23 @@
+<div class="relative">
+  <select
+    [formControl]="control()"
+    class="appearance-none bg-surface-high mt-1 block w-full rounded-sm pl-4 pr-10 py-3.5 shadow-sm focus:outline-none focus:shadow-md focus:shadow-main/44"
+  >
+    <option value="" disabled>
+      {{ placeholder() }}
+    </option>
+
+    @for (option of options(); track option.value) {
+      <option [value]="option.value">
+        {{ option.label }}
+      </option>
+    }
+  </select>
+
+  <span
+    class="icon icon-Vector size-3 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
+  ></span>
+</div>
+@if (showErrors()) {
+  <app-error-forms [control]="control()" />
+}
