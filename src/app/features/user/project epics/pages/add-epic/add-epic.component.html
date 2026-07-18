@@ -1,0 +1,107 @@
+<section class="py-10 px-6 flex flex-col">
+  <app-page-header
+    description="Define a major project phase or high-level milestone to group related tasks and track architectural progress."
+    [title]="'Creat New Epic'"
+    [breadcrumbs]="headerBreadcrumbs"
+  />
+
+  @if (loading) {
+    <div class="flex justify-center items-center py-20">
+      <div class="text-extra-grey">Loading project...</div>
+    </div>
+  } @else if (error) {
+    <div class="flex justify-center items-center py-20">
+      <div class="text-error">{{ error }}</div>
+    </div>
+  } @else {
+    <div class="md:bg-white w-full mt-8 rounded-lg md:shadow-md flex flex-col">
+      <div class="p-8 pb-12">
+        <form [formGroup]="addEpicForm" (ngSubmit)="onSubmit()">
+          <div class="flex flex-col gap-8">
+            <div class="grid grid-cols-4 gap-6">
+              <label class="form-label" for="name">
+                title <span class="text-error">*</span>
+              </label>
+              <div class="col-span-3">
+                <app-form-input
+                  id="title"
+                  type="text"
+                  name="title"
+                  placeholder="e.g. Structural Foundation Phase"
+                  [control]="addEpicForm.controls.title"
+                ></app-form-input>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-6">
+              <div class="flex flex-col gap-0.5">
+                <label for="description" class="form-label">
+                  Description
+                </label>
+                <span class="text-label text-extra-grey opacity-60"
+                  >Optional</span
+                >
+              </div>
+              <div class="col-span-3">
+                <textarea
+                  formControlName="description"
+                  id="description"
+                  name="description"
+                  type="text"
+                  rows="5"
+                  class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
+                  placeholder="Provide a high-level overview of the project's architectural objectives and key milestones..."
+                ></textarea>
+                <div class="flex justify-end mt-3">
+                  <span
+                    class="text-label text-label-grey opacity-60 font-medium"
+                    >{{ getControl('description')?.value?.length || 0 }} / 500
+                    characters</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-8">
+              <div class="flex flex-col gap-4">
+                <label class="form-label" for="assignee">assignee</label>
+                <app-select-input
+                  [control]="addEpicForm.controls.assignee_id"
+                  [options]="membersOptions"
+                  placeholder="Select assignee"
+                />
+              </div>
+              <div class="flex flex-col gap-4">
+                <label class="form-label" for="deadline">deadline</label>
+                <app-date-input
+                  [control]="addEpicForm.controls.deadline"
+                  [min]="today"
+                />
+              </div>
+            </div>
+
+            <div class="flex justify-end items-center gap-4 pt-8">
+              <button
+                type="button"
+                (click)="onCancel()"
+                class="text-sm py-3 px-8 text-extra-grey hover:text-main font-bold"
+              >
+                Cancel
+              </button>
+
+              <button
+                class="bg-primary-gradient shadow-card text-white text-sm font-bold py-3 px-10 rounded-sm cursor-pointer"
+              >
+                @if (submitting) {
+                  Saving...
+                } @else {
+                  Create Epic
+                }
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</section>

@@ -30,6 +30,7 @@
     <app-navbar (mobileMenuToggled)="toggleMobileMenu()"></app-navbar>
 
     <main class="flex-1 overflow-auto w-full px-8 py-6">
+      <app-toast></app-toast>
       <router-outlet></router-outlet>
     </main>
     @if (!mobileMenuOpen()) {

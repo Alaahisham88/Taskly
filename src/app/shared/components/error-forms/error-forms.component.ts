@@ -9,5 +9,32 @@ import { AbstractControl } from '@angular/forms';
   styleUrl: './error-forms.component.scss',
 })
 export class ErrorFormsComponent {
-  @Input() control!: AbstractControl | null;
+  @Input() control!: AbstractControl;
+
+  errorMessages: Record<string, string> = {
+    required: 'Input is required.',
+    email: 'Please enter a valid email address.',
+    pattern: 'Project name contains invalid characters.',
+    pastDate: 'Deadline must be today or a future date.',
+  };
+
+  get errorMessage(): string | null {
+    if (!this.control.errors || !this.control.touched) {
+      return null;
+    }
+
+    const errors = this.control.errors;
+
+    if (errors['minlength']) {
+      return `Input must be at least ${errors['minlength'].requiredLength} characters long.`;
+    }
+
+    if (errors['maxlength']) {
+      return `Input must not exceed ${errors['maxlength'].requiredLength} characters.`;
+    }
+
+    const firstError = Object.keys(errors)[0];
+
+    return this.errorMessages[firstError] ?? 'Invalid value.';
+  }
 }

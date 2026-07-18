@@ -11,6 +11,7 @@ import { ToastComponent } from '../../../../../shared/components/toast/toast.com
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { UserService } from '../../services/user.service';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
 
 @Component({
   selector: 'app-edit-project',
@@ -22,6 +23,7 @@ import { PageHeaderComponent } from '../../../../../shared/components/page-heade
     RouterLinkActive,
     FormInputComponent,
     PageHeaderComponent,
+    DateInputComponent,
   ],
   templateUrl: './edit-project.component.html',
   styleUrl: './edit-project.component.scss',

@@ -1,0 +1,15 @@
+import { inject, Injectable } from '@angular/core';
+import { EpicsApiService } from './epics-api.service';
+import { CreateEpicRequest, Epic } from '../../models/Epic';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class EpicsService {
+  private readonly epicapiService = inject(EpicsApiService);
+
+  createEpic(epic: CreateEpicRequest): Observable<Epic[]> {
+    return this.epicapiService.createEpic(epic);
+  }
+}

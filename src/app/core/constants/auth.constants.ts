@@ -18,3 +18,17 @@ export const AUTH_CONSTANTS = {
       'If an account exists with this email, we’ve sent a password reset link.',
   },
 } as const;
+
+// git switch -c feature/breadcrumb
+
+// git branch
+
+// git add .
+
+// git commit -m "feat: create reusable header breadcrumb component
+
+// git push -u origin feature/breadcrumb
+
+// git checkout main
+
+// git pull origin main

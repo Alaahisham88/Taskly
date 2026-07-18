@@ -1,0 +1,20 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { CreateEpicRequest, Epic } from '../../models/Epic';
+import { Observable } from 'rxjs';
+import { environment } from '../../../../../environments/environment.development';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class EpicsApiService {
+  private readonly http = inject(HttpClient);
+
+  createEpic(epic: CreateEpicRequest): Observable<Epic[]> {
+    return this.http.post<Epic[]>(environment.apiUrl + '/rest/v1/epics', epic, {
+      headers: new HttpHeaders({
+        Prefer: 'return=representation',
+      }),
+    });
+  }
+}

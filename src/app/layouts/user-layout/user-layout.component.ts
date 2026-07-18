@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './navbar/navbar.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { BottomNavComponent } from './bottom-nav/bottom-nav.component';
+import { ToastComponent } from '../../shared/components/toast/toast.component';
 
 @Component({
   selector: 'app-user-layout',
@@ -12,6 +13,7 @@ import { BottomNavComponent } from './bottom-nav/bottom-nav.component';
     SidebarComponent,
     RouterOutlet,
     BottomNavComponent,
+    ToastComponent,
   ],
   templateUrl: './user-layout.component.html',
   styleUrl: './user-layout.component.scss',
