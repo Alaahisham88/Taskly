@@ -1,5 +1,4 @@
 <section class="py-10 px-6 flex flex-col">
-  <app-toast></app-toast>
   <app-page-header
     description="Define a major project phase or high-level milestone to group related tasks and track architectural progress."
     [title]="'Creat New Epic'"
@@ -17,7 +16,7 @@
   } @else {
     <div class="md:bg-white w-full mt-8 rounded-lg md:shadow-md flex flex-col">
       <div class="p-8 pb-12">
-        <form [formGroup]="addEpicForm">
+        <form [formGroup]="addEpicForm" (ngSubmit)="onSubmit()">
           <div class="flex flex-col gap-8">
             <div class="grid grid-cols-4 gap-6">
               <label class="form-label" for="name">
@@ -25,11 +24,11 @@
               </label>
               <div class="col-span-3">
                 <app-form-input
-                  id="name"
+                  id="title"
                   type="text"
-                  name="name"
+                  name="title"
                   placeholder="e.g. Structural Foundation Phase"
-                  [control]="addEpicForm.controls.name"
+                  [control]="addEpicForm.controls.title"
                 ></app-form-input>
               </div>
             </div>
@@ -67,7 +66,7 @@
               <div class="flex flex-col gap-4">
                 <label class="form-label" for="assignee">assignee</label>
                 <app-select-input
-                  [control]="addEpicForm.controls.assignee"
+                  [control]="addEpicForm.controls.assignee_id"
                   [options]="membersOptions"
                   placeholder="Select assignee"
                 />
@@ -84,21 +83,20 @@
             <div class="flex justify-end items-center gap-4 pt-8">
               <button
                 type="button"
+                (click)="onCancel()"
                 class="text-sm py-3 px-8 text-extra-grey hover:text-main font-bold"
               >
                 Cancel
               </button>
 
               <button
-                type="submit"
                 class="bg-primary-gradient shadow-card text-white text-sm font-bold py-3 px-10 rounded-sm cursor-pointer"
               >
-                Create Epic
-                <!-- @if (submitting) {
+                @if (submitting) {
                   Saving...
                 } @else {
-                  Save Changes
-                } -->
+                  Create Epic
+                }
               </button>
             </div>
           </div>
