@@ -52,9 +52,10 @@
       @for (epic of epics(); track epic.id) {
         <app-epic-card [epic]="epic" />
       }
-      <app-modal [isOpen]="isModalOpen" (closed)="closeModal()">
-        Hello Modal
-      </app-modal>
+      <app-epic-details-modal
+        [isOpen]="isEpicDetailsOpen"
+        (closed)="closeEpicDetails()"
+      />
     </div>
 
     <!-- @if (isMobile && currentPage < totalPages) {

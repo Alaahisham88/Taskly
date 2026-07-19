@@ -1,22 +1,16 @@
 @if (isOpen()) {
   <div
     (click)="close()"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-[#041B3C]/20 backdrop-blur-[4px]"
+    class="fixed inset-0 z-50 overflow-y-auto bg-[#041B3C]/20 backdrop-blur-[4px]"
   >
-    <div
-      [ngClass]="width()"
-      (click)="$event.stopPropagation()"
-      class="relative w-full rounded-3xl bg-white p-8 shadow-xl"
-    >
-      <button
-        type="button"
-        (click)="close()"
-        class="absolute top-6 right-6 flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+    <div class="flex min-h-full items-start justify-center p-6">
+      <div
+        [ngClass]="[width(), height()]"
+        (click)="$event.stopPropagation()"
+        class="relative w-full rounded-3xl bg-white p-8 shadow-xl"
       >
-        <span class="icon icon-close size-3.5"></span>
-      </button>
-
-      <ng-content />
+        <ng-content />
+      </div>
     </div>
   </div>
 }

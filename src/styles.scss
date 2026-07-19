@@ -234,6 +234,14 @@ body{
   @include icon('/assets/icons/close.svg');
 
 }
+.icon-epicDetails {
+  @include icon('/assets/icons/epicDetails.svg');
+
+}
+.icon-tasksList {
+  @include icon('/assets/icons/tasksList.svg');
+
+}
 // -----------------------classes------------------------
 .form-label{
   font-weight: 700;

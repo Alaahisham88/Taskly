@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EpicsService } from '../../services/epics.service';
 import { EpicCardComponent } from '../../components/epic-card/epic-card.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
+import { EpicDetailsModalComponent } from '../../components/epic-details-modal/epic-details-modal.component';
 
 @Component({
   selector: 'app-project-ebics',
@@ -24,6 +25,7 @@ import { ModalComponent } from '../../../../../shared/components/modal/modal.com
     EpicCardComponent,
     RouterLink,
     ModalComponent,
+    EpicDetailsModalComponent,
   ],
   templateUrl: './project-ebics.component.html',
   styleUrl: './project-ebics.component.scss',
@@ -37,6 +39,7 @@ export class ProjectEbicsComponent implements OnInit {
   loading = signal(true);
   error = signal<string | null>(null);
   currentProjectId = signal<string | null>(null);
+  isEpicDetailsOpen = signal(false);
 
   searchControl = new FormControl<string>('', { nonNullable: true });
 
@@ -92,9 +95,13 @@ export class ProjectEbicsComponent implements OnInit {
     this.loadEpics(projectId);
   }
 
-  isModalOpen = true;
+  openEpicDetails(epicId: string) {
+    this.currentProjectId.set(epicId);
+    this.isEpicDetailsOpen.set(true);
+  }
 
-  closeModal() {
-    this.isModalOpen = false;
+  closeEpicDetails() {
+    this.isEpicDetailsOpen.set(false);
+    this.currentProjectId.set(null);
   }
 }
