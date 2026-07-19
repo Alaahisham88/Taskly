@@ -6,9 +6,10 @@ import { Epic } from '../../../models/Epic';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EpicsService } from '../../services/epics.service';
+import { EpicCardComponent } from '../../components/epic-card/epic-card.component';
 
 @Component({
   selector: 'app-project-ebics',
@@ -19,6 +20,8 @@ import { EpicsService } from '../../services/epics.service';
     ErrorStateComponent,
     PageHeaderComponent,
     FormInputComponent,
+    EpicCardComponent,
+    RouterLink,
   ],
   templateUrl: './project-ebics.component.html',
   styleUrl: './project-ebics.component.scss',
@@ -29,7 +32,9 @@ export class ProjectEbicsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   epics = signal<Epic[]>([]);
+  loading = signal(true);
   error = signal<string | null>(null);
+  currentProjectId = signal<string | null>(null);
 
   searchControl = new FormControl<string>('', { nonNullable: true });
 
@@ -55,15 +60,33 @@ export class ProjectEbicsComponent implements OnInit {
 
         if (!projectId) return;
 
-        this.epicService.getProjectEpics(projectId).subscribe({
-          next: (epics) => {
-            this.epics.set(epics);
-          },
-
-          error: (err) => {
-            console.error(err);
-          },
-        });
+        this.currentProjectId.set(projectId);
+        this.loadEpics(projectId);
       });
+  }
+
+  loadEpics(projectId: string): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.epicService.getProjectEpics(projectId).subscribe({
+      next: (epics) => {
+        this.epics.set(epics);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set('Failed to load epics');
+        this.loading.set(false);
+        console.error(err);
+      },
+    });
+  }
+
+  retry(): void {
+    const projectId = this.currentProjectId();
+
+    if (!projectId) return;
+
+    this.loadEpics(projectId);
   }
 }

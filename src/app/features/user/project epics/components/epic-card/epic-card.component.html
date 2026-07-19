@@ -1,0 +1,62 @@
+<div
+  class="flex flex-col justify-between bg-white rounded-md border-l-4 border-dark-green overflow-hidden shadow-sm"
+>
+  <div class="p-4">
+    <header class="flex items-start justify-between">
+      <span
+        class="px-3 py-1 rounded-xs bg-light-green text-dark-green text-label font-bold"
+      >
+        {{ epic().epic_id }}
+      </span>
+
+      <button type="button">
+        <span class="icon icon-threeDots size-5 text-light-grey"></span>
+      </button>
+    </header>
+
+    <section class="mt-5">
+      <h3 class="text-xl font-semibold text-dark-grey">
+        {{ epic().title }}
+      </h3>
+
+      <div class="flex items-center gap-3 mt-5">
+        <!-- Avatar -->
+
+        <div
+          class="size-10 rounded-xl bg-mediam-green flex items-center justify-center font-bold text-darker-green"
+        >
+          {{ initials() }}
+        </div>
+
+        <div>
+          <p class="text-label-grey text-xs font-medium">Assignee</p>
+
+          <p class="font-semibold">
+            {{ epic().assignee.name }}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer
+      class="flex items-center justify-between mt-6 pt-5 border-t border-surface-low"
+    >
+      <div class="flex items-center gap-2 text-label-grey text-label">
+        <span class="icon icon-person size-3"></span>
+
+        <span>
+          <span class="opacity-80 font-semibold"> Created by: </span>
+          {{ epic().created_by.name }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 text-label-grey text-label">
+        <span class="icon icon-clender size-3"></span>
+
+        <span class="opacity-80">
+          {{ epic().created_at | date: 'dd MMM yyyy' }}
+        </span>
+      </div>
+    </footer>
+  </div>
+</div>

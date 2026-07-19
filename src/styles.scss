@@ -14,6 +14,10 @@
   --color-grey: #737685;
   --color-label-grey:#434654;
   --color-light-grey: #c3c6d6;
+  --color-dark-green:#004E32;
+  --color-darker-green:#002113;
+  --color-mediam-green:#65DCA4;
+  --color-light-green:#82F9BE;
   --color-success-container: rgba(130, 249, 190, 0.2);
   --color-b-nav:#041B3CB2;
   --color-error: #ba1a1a;
@@ -212,6 +216,18 @@ body{
 }
 .icon-search {
   @include icon('/assets/icons/search.svg');
+
+}
+.icon-threeDots {
+  @include icon('/assets/icons/threeDots.svg');
+
+}
+.icon-person {
+  @include icon('/assets/icons/person.svg');
+
+}
+.icon-clender {
+  @include icon('/assets/icons/clender.svg');
 
 }
 // -----------------------classes------------------------
