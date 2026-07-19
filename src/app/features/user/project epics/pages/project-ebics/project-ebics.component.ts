@@ -10,6 +10,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EpicsService } from '../../services/epics.service';
 import { EpicCardComponent } from '../../components/epic-card/epic-card.component';
+import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 
 @Component({
   selector: 'app-project-ebics',
@@ -22,6 +23,7 @@ import { EpicCardComponent } from '../../components/epic-card/epic-card.componen
     FormInputComponent,
     EpicCardComponent,
     RouterLink,
+    ModalComponent,
   ],
   templateUrl: './project-ebics.component.html',
   styleUrl: './project-ebics.component.scss',
@@ -88,5 +90,11 @@ export class ProjectEbicsComponent implements OnInit {
     if (!projectId) return;
 
     this.loadEpics(projectId);
+  }
+
+  isModalOpen = true;
+
+  closeModal() {
+    this.isModalOpen = false;
   }
 }
