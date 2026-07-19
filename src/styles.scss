@@ -206,15 +206,19 @@ body{
 .icon-architecture {
   @include icon('/assets/icons/architecture.svg');
 }
+.icon-Vector {
+  @include icon('/assets/icons/Vector.svg');
 
+}
+.icon-search {
+  @include icon('/assets/icons/search.svg');
+
+}
+// -----------------------classes------------------------
 .form-label{
   font-weight: 700;
   color:#4F5F7B ;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 1.1px;
-}
-.icon-Vector {
-  @include icon('/assets/icons/Vector.svg');
-
 }

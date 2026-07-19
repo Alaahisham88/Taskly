@@ -38,6 +38,8 @@ export class FormInputComponent {
 
   showLabel = input(true);
 
+  prefixIcon = input<string | null>(null);
+
   inputType = computed(() => {
     if (this.type() !== 'password') {
       return this.type();
