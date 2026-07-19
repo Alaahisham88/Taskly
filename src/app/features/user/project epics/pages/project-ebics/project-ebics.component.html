@@ -1,1 +1,64 @@
-<p>project-ebics works!</p>
+<section class="flex flex-col gap-10 mb-24 md:mb-0">
+  @if (!error() && epics().length > 0) {
+    <div class="flex items-center justify-between">
+      <app-page-header
+        class="hidden md:block"
+        [title]="'Project Epics'"
+        [breadcrumbs]="headerBreadcrumbs"
+      />
+      <div class="flex items-center w-full md:w-fit gap-8">
+        <app-form-input
+          class="w-full md:w-fit"
+          id="search"
+          [control]="searchControl"
+          placeholder="Search epics..."
+          prefixIcon="search"
+        />
+        <a
+          [routerLink]="['/project', currentProjectId(), 'epics', 'new']"
+          class="hidden md:flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-3 px-6 rounded-sm cursor-pointer"
+        >
+          <span class="icon icon-pluse size-3"></span>
+
+          <span> New Epic</span>
+        </a>
+      </div>
+
+      <a
+        [routerLink]="['/project', currentProjectId(), 'epics', 'new']"
+        class="fixed bottom-32 right-12 md:hidden w-14 h-14 rounded-xl bg-primary-gradient text-white flex items-center justify-center shadow-md"
+      >
+        <span class="icon icon-pluse size-3"></span>
+      </a>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+      <!-- @for (item of skeletonCards; track $index) {} -->
+    </div>
+  } @else if (error()) {
+    <app-error-state (retry)="retry()" />
+  } @else if (epics().length === 0) {
+    <app-empty-state
+      title="No epics in this project yet."
+      description="Break down your large project into manageable
+      epics to track progress better and maintain architectural clarity."
+      buttonText="Create First Epic"
+      [buttonLink]="['/project', currentProjectId(), 'epics', 'new']"
+    />
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+      @for (epic of epics(); track epic.id) {
+        <app-epic-card [epic]="epic" />
+      }
+    </div>
+
+    <!-- @if (isMobile && currentPage < totalPages) {
+      <div #loadMoreTrigger class="h-2"></div>
+    } -->
+    <div class="hidden md:block">
+      <app-pagination> </app-pagination>
+    </div>
+  }
+</section>

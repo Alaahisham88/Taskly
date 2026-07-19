@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -8,4 +8,12 @@ import { RouterLink } from '@angular/router';
   templateUrl: './empty-state.component.html',
   styleUrl: './empty-state.component.scss',
 })
-export class EmptyStateComponent {}
+export class EmptyStateComponent {
+  title = input.required<string>();
+
+  description = input.required<string>();
+
+  buttonText = input.required<string>();
+
+  buttonLink = input.required<string | any[]>();
+}

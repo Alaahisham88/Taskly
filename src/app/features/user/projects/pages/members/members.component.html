@@ -41,7 +41,12 @@
   } @else if (error) {
     <app-error-state (retry)="loadMembers()" />
   } @else if (members.length === 0) {
-    <app-empty-state />
+    <app-empty-state
+      title="No Projects"
+      description="You don’t have any projects yet. Start by defining your first architectural workspace to begin tracking tasks and epics."
+      buttonText="Create New Project"
+      [buttonLink]="['/project/add']"
+    />
   } @else {
     <!-- Members List -->
     <div class="mt-16">

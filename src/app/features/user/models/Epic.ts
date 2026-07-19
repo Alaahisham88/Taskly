@@ -12,8 +12,16 @@ export interface Epic {
   project_id: string;
   title: string;
   description: string;
-  created_by: string;
-  assignee_id: string;
   created_at: string;
   deadline: string;
+
+  created_by: EpicUser;
+  assignee: EpicUser;
+}
+
+export interface EpicUser {
+  sub: string;
+  name: string;
+  email: string;
+  department: string;
 }

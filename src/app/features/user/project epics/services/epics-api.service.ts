@@ -17,4 +17,11 @@ export class EpicsApiService {
       }),
     });
   }
+
+  getProjectEpics(projectId: string): Observable<Epic[]> {
+    return this.http.get<Epic[]>(
+      environment.apiUrl + `/rest/v1/project_epics?project_id=eq.${projectId}`,
+      {},
+    );
+  }
 }

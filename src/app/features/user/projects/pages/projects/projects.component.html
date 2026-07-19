@@ -1,26 +1,24 @@
 <section class="container m-auto flex flex-col mb-24 sm:mb-0">
   @if (!error && projects.length > 0) {
-    <div class="header flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <div class="flex flex-col gap-1">
-          <h2 class="text-4xl font-semibold text-dark-grey">Projects</h2>
-          <p class="text-label-grey">Manage and curate your projects</p>
-        </div>
-        <a
-          routerLink="/project/add"
-          class="hidden sm:flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-button-y px-button-x rounded-sm cursor-pointer"
-        >
-          <span class="icon icon-pluse size-3"></span>
-
-          <span> Create New Project</span>
-        </a>
-        <a
-          routerLink="/project/add"
-          class="fixed bottom-32 right-12 sm:hidden w-14 h-14 rounded-xl bg-primary-gradient text-white flex items-center justify-center shadow-md"
-        >
-          <span class="icon icon-pluse size-3"></span>
-        </a>
+    <div class="flex items-center justify-between">
+      <div class="flex flex-col gap-1">
+        <h2 class="text-4xl font-semibold text-dark-grey">Projects</h2>
+        <p class="text-label-grey">Manage and curate your projects</p>
       </div>
+      <a
+        routerLink="/project/add"
+        class="hidden sm:flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-button-y px-button-x rounded-sm cursor-pointer"
+      >
+        <span class="icon icon-pluse size-3"></span>
+
+        <span> Create New Project</span>
+      </a>
+      <a
+        routerLink="/project/add"
+        class="fixed bottom-32 right-12 sm:hidden w-14 h-14 rounded-xl bg-primary-gradient text-white flex items-center justify-center shadow-md"
+      >
+        <span class="icon icon-pluse size-3"></span>
+      </a>
     </div>
   }
 
@@ -33,7 +31,12 @@
   } @else if (error) {
     <app-error-state (retry)="loadProjects()" />
   } @else if (projects.length === 0) {
-    <app-empty-state />
+    <app-empty-state
+      title="No Projects"
+      description="You don’t have any projects yet. Start by defining your first architectural workspace to begin tracking tasks and epics."
+      buttonText="Create New Project"
+      [buttonLink]="['/project/add']"
+    />
   } @else {
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
       @for (project of projects; track project.id) {

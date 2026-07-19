@@ -12,4 +12,8 @@ export class EpicsService {
   createEpic(epic: CreateEpicRequest): Observable<Epic[]> {
     return this.epicapiService.createEpic(epic);
   }
+
+  getProjectEpics(projectId: string): Observable<Epic[]> {
+    return this.epicapiService.getProjectEpics(projectId);
+  }
 }

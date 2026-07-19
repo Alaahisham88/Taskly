@@ -1,5 +1,11 @@
 <div class="flex flex-col">
   <div class="relative w-full">
+    @if (prefixIcon()) {
+      <span
+        class="icon size-3 absolute left-4 top-2/5 text-grey"
+        [class]="'icon-' + prefixIcon()"
+      ></span>
+    }
     <input
       [id]="id()"
       [name]="name()"
@@ -8,7 +14,8 @@
       [autocomplete]="autocomplete()"
       [readonly]="readonly()"
       [formControl]="control()"
-      class="bg-surface-high mt-1 block w-full px-4 py-3.5 rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
+      [class.ps-12]="prefixIcon()"
+      class="bg-surface-high mt-1 block w-full pe-4 ps-4 py-3 rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
     />
 
     @if (type() === 'password' && showPasswordToggle()) {
