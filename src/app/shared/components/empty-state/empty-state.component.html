@@ -1,49 +1,48 @@
-<section class="flex flex-col items-center justify-center gap-10">
+<section class="flex flex-col items-center justify-center gap-10 p-10">
   <div>
     <div class="flex items-center justify-center">
-      <div class="relative w-96 h-96">
+      <div class="relative w-72 h-72">
         <div class="absolute inset-0 rounded-3xl bg-surface-low">
           <div
-            class="absolute top-0 left-0 h-full w-6 rounded-l-3xl bg-surface-high"
+            class="absolute top-0 left-0 h-full w-4 rounded-l-3xl bg-surface-high"
           ></div>
           <div
-            class="absolute top-0 left-0 w-full h-6 rounded-t-3xl bg-surface-high"
+            class="absolute top-0 left-0 w-full h-4 rounded-t-3xl bg-surface-high"
           ></div>
         </div>
 
         <div
-          class="absolute top-16 right-14 flex h-16 w-16 rotate-[-8deg] items-center justify-center rounded-2xl bg-white shadow-md"
+          class="absolute top-16 right-14 flex h-12 w-12 rotate-[-8deg] items-center justify-center rounded-2xl bg-white shadow-md"
         >
-          <span class="icon icon-layers size-8 text-main"></span>
+          <span class="icon icon-layers size-6 text-main"></span>
         </div>
 
         <div
-          class="absolute bottom-14 left-16 flex h-16 w-16 rotate-[12deg] items-center justify-center rounded-2xl bg-white shadow-md"
+          class="absolute bottom-14 left-16 flex h-12 w-12 rotate-[12deg] items-center justify-center rounded-2xl bg-white shadow-md"
         >
-          <span class="icon icon-traingle size-8 text-label-grey"></span>
+          <span class="icon icon-traingle size-6 text-label-grey"></span>
         </div>
 
         <div
-          class="absolute left-1/2 top-1/2 flex h-30 w-30 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-3xl bg-blue-100 shadow-lg"
+          class="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-3xl bg-blue-100 shadow-lg"
         >
-          <span class="icon icon-architecture size-16 text-main"></span>
+          <span class="icon icon-architecture size-10 text-main"></span>
         </div>
       </div>
     </div>
   </div>
   <div class="text-center flex flex-col gap-4">
-    <h2 class="text-4xl text-dark-grey font-semibold">No Projects</h2>
+    <h2 class="text-4xl text-dark-grey font-semibold">{{ title() }}</h2>
     <p class="max-w-md text-lg text-label-grey">
-      You don’t have any projects yet. Start by defining your first
-      architectural workspace to begin tracking tasks and epics.
+      {{ description() }}
     </p>
   </div>
   <a
-    routerLink="/project/add"
+    [routerLink]="buttonLink()"
     class="flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-button-y px-button-x rounded-sm cursor-pointer"
   >
     <span class="icon icon-pluse size-3"></span>
 
-    <span> Create New Project</span>
+    <span> {{ buttonText() }}</span>
   </a>
 </section>
