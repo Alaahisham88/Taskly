@@ -8,7 +8,10 @@
     [formControl]="control()"
     [min]="min()"
     [max]="max()"
-    class="bg-surface-high mt-1 block w-full rounded-sm pl-4 pr-4 py-3.5 shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
+    [class]="
+      inputClass() ||
+      'bg-surface-high mt-1 block w-full rounded-sm pl-4 pr-4 py-3.5 shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md'
+    "
   />
 </div>
 

@@ -16,16 +16,32 @@
       </button>
     </div>
 
-    <h2 class="p-3 border border-surface-high rounded-xl text-2xl font-bold">
-      {{ epic()?.title }}
-    </h2>
+    <input
+      type="text"
+      [formControl]="titleControl"
+      (blur)="updateTitle()"
+      class="w-full rounded-xl border border-surface-high p-3 text-2xl font-bold outline-none focus:border-main"
+    />
   </div>
 
   <div class="pt-8 flex flex-col gap-8">
-    <div class="p-3 border border-surface-high rounded-xl h-37.5">
-      <p>
-        {{ epic()?.description || 'No description provided' }}
-      </p>
+    <div class="p-3 border border-surface-high rounded-xl min-h-37.5">
+      @if (!isEditingDescription()) {
+        <p
+          class="whitespace-pre-wrap cursor-text"
+          (click)="startEditDescription()"
+        >
+          {{ epic()?.description || 'No description provided' }}
+        </p>
+      } @else {
+        <textarea
+          [formControl]="descriptionControl"
+          (blur)="finishEditDescription()"
+          rows="5"
+          class="w-full resize-none bg-transparent outline-none"
+          autofocus
+        ></textarea>
+      }
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
       <div class="flex flex-col gap-2">
@@ -41,30 +57,38 @@
       </div>
       <div class="flex flex-col gap-2">
         <span>Assignee</span>
-        <div
-          class="flex items-center gap-2 p-2 border border-surface-high rounded-lg"
-        >
+
+        @if (!isEditingAssignee()) {
           <div
-            class="size-6 text-[10px] rounded-xl bg-main flex items-center justify-center font-bold text-white"
+            (click)="isEditingAssignee.set(true)"
+            class="flex cursor-pointer items-center gap-2 rounded-lg border border-surface-high p-2"
           >
-            {{ getInitials(epic()?.created_by?.name) }}
+            <div
+              class="bg-main flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+            >
+              {{ getInitials(epic()?.assignee?.name) }}
+            </div>
+
+            <p>
+              {{ epic()?.assignee?.name || 'Unassigned' }}
+            </p>
           </div>
-          <p>
-            {{ epic()?.assignee?.name || 'Unassigned' }}
-          </p>
-        </div>
+        } @else {
+          <app-select-input
+            [control]="assigneeControl"
+            [options]="membersOptions"
+            placeholder="Select assignee"
+            inputClass="bg-white border border-surface-high rounded-lg shadow-none py-2 px-3"
+          />
+        }
       </div>
       <div class="flex flex-col gap-2">
         <span>Deadline</span>
-        <div
-          class="flex items-center gap-2 p-2 border border-surface-high rounded-lg"
-        >
-          <span class="icon icon-clender size-3"></span>
-
-          <p>
-            {{ epic()?.deadline | date: 'MMM d, y' }}
-          </p>
-        </div>
+        <app-date-input
+          [control]="deadlineControl"
+          [showErrors]="false"
+          inputClass="bg-white border border-surface-high rounded-lg px-3 py-2 shadow-none w-full"
+        />
       </div>
       <div class="flex flex-col gap-2">
         <span>Created At</span>

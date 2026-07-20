@@ -1,7 +1,11 @@
 <div class="relative">
   <select
     [formControl]="control()"
-    class="appearance-none bg-surface-high mt-1 block w-full rounded-sm pl-4 pr-10 py-3.5 shadow-sm focus:outline-none focus:shadow-md focus:shadow-main/44"
+    class="appearance-none mt-1 block w-full pl-4 pr-10 py-3.5 focus:outline-none"
+    [ngClass]="
+      inputClass() ||
+      'bg-surface-high rounded-sm shadow-sm focus:shadow-md focus:shadow-main/44'
+    "
   >
     <option value="" disabled>
       {{ placeholder() }}

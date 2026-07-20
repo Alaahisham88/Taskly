@@ -13,7 +13,7 @@ export class DateInputComponent {
   control = input.required<FormControl>();
 
   placeholder = input('');
-
+  inputClass = input('');
   min = input('');
 
   max = input('');
