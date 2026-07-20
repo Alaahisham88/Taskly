@@ -1,0 +1,16 @@
+@if (isOpen()) {
+  <div
+    (click)="close()"
+    class="fixed inset-0 z-50 overflow-y-auto bg-[#041B3C]/20 backdrop-blur-[4px]"
+  >
+    <div class="flex min-h-full items-start justify-center p-6">
+      <div
+        [ngClass]="[width(), height()]"
+        (click)="$event.stopPropagation()"
+        class="relative w-full rounded-3xl bg-white p-8 shadow-xl"
+      >
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}

@@ -10,6 +10,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EpicsService } from '../../services/epics.service';
 import { EpicCardComponent } from '../../components/epic-card/epic-card.component';
+import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
+import { EpicDetailsModalComponent } from '../../components/epic-details-modal/epic-details-modal.component';
 
 @Component({
   selector: 'app-project-ebics',
@@ -22,6 +24,8 @@ import { EpicCardComponent } from '../../components/epic-card/epic-card.componen
     FormInputComponent,
     EpicCardComponent,
     RouterLink,
+    ModalComponent,
+    EpicDetailsModalComponent,
   ],
   templateUrl: './project-ebics.component.html',
   styleUrl: './project-ebics.component.scss',
@@ -35,6 +39,9 @@ export class ProjectEbicsComponent implements OnInit {
   loading = signal(true);
   error = signal<string | null>(null);
   currentProjectId = signal<string | null>(null);
+  isEpicDetailsOpen = signal(false);
+  selectedEpicId = signal<string | null>(null);
+  selectedEpic = signal<Epic | null>(null);
 
   searchControl = new FormControl<string>('', { nonNullable: true });
 
@@ -88,5 +95,32 @@ export class ProjectEbicsComponent implements OnInit {
     if (!projectId) return;
 
     this.loadEpics(projectId);
+  }
+
+  openEpicDetails(epicId: string) {
+    const projectId = this.currentProjectId();
+
+    if (!projectId) return;
+
+    this.epicService
+      .getEpicById(projectId, epicId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (epic) => {
+          console.log(this.selectedEpic());
+          this.selectedEpic.set(epic);
+          this.selectedEpicId.set(epicId);
+          this.isEpicDetailsOpen.set(true);
+        },
+        error: (err) => {
+          console.error(err);
+        },
+      });
+  }
+
+  closeEpicDetails() {
+    this.isEpicDetailsOpen.set(false);
+    this.selectedEpicId.set(null);
+    this.selectedEpic.set(null);
   }
 }

@@ -19,7 +19,7 @@
   --color-mediam-green:#65DCA4;
   --color-light-green:#82F9BE;
   --color-success-container: rgba(130, 249, 190, 0.2);
-  --color-b-nav:#041B3CB2;
+  --color-b-nav:#041B3C;
   --color-error: #ba1a1a;
   --color-warning: #ffb300;
   --color-check-success:#005235;
@@ -228,6 +228,18 @@ body{
 }
 .icon-clender {
   @include icon('/assets/icons/clender.svg');
+
+}
+.icon-close {
+  @include icon('/assets/icons/close.svg');
+
+}
+.icon-epicDetails {
+  @include icon('/assets/icons/epicDetails.svg');
+
+}
+.icon-tasksList {
+  @include icon('/assets/icons/tasksList.svg');
 
 }
 // -----------------------classes------------------------
