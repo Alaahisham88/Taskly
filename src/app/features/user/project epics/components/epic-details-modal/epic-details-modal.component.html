@@ -3,9 +3,9 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="icon icon-epicDetails w-5 h-3.5 text-main"></span>
-        <span class="text-b-nav opacity-60 font-bold text-xs tracking-wide"
-          >Epic-101</span
-        >
+        <span class="text-b-nav opacity-60 font-bold text-xs tracking-wide">{{
+          epic()?.epic_id
+        }}</span>
       </div>
       <button
         type="button"
@@ -17,26 +17,26 @@
     </div>
 
     <h2 class="p-3 border border-surface-high rounded-xl text-2xl font-bold">
-      Modern Architecture Overhaul
+      {{ epic()?.title }}
     </h2>
   </div>
 
   <div class="pt-8 flex flex-col gap-8">
     <div class="p-3 border border-surface-high rounded-xl h-37.5">
       <p>
-        A comprehensive review and upgrade of the core architectural frameworks.
+        {{ epic()?.description || 'No description provided' }}
       </p>
     </div>
-    <div class="grid grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
       <div class="flex flex-col gap-2">
         <span>created by</span>
         <div class="flex items-center gap-2">
           <div
             class="size-7 text-[10px] rounded-xl bg-main flex items-center justify-center font-bold text-white"
           >
-            AH
+            {{ getInitials(epic()?.created_by?.name) }}
           </div>
-          <p>Alaa Hisham</p>
+          <p>{{ epic()?.created_by?.name }}</p>
         </div>
       </div>
       <div class="flex flex-col gap-2">
@@ -47,9 +47,11 @@
           <div
             class="size-6 text-[10px] rounded-xl bg-main flex items-center justify-center font-bold text-white"
           >
-            AH
+            {{ getInitials(epic()?.created_by?.name) }}
           </div>
-          <p>Alaa Hisham</p>
+          <p>
+            {{ epic()?.assignee?.name || 'Unassigned' }}
+          </p>
         </div>
       </div>
       <div class="flex flex-col gap-2">
@@ -59,7 +61,9 @@
         >
           <span class="icon icon-clender size-3"></span>
 
-          <p>Oct 15, 2025</p>
+          <p>
+            {{ epic()?.deadline | date: 'MMM d, y' }}
+          </p>
         </div>
       </div>
       <div class="flex flex-col gap-2">
@@ -69,7 +73,9 @@
         >
           <span class="icon icon-clender size-3"></span>
 
-          <p>Oct 15, 2025</p>
+          <p>
+            {{ epic()?.created_at | date: 'MMM d, y' }}
+          </p>
         </div>
       </div>
     </div>
@@ -82,24 +88,26 @@
           <span>Add Tasks</span>
         </a>
       </div>
-      <div
-        class="flex flex-col items-center justify-center gap-4 bg-surface-low rounded-lg p-12 border-2 border-light-grey/30 border-dashed"
-      >
+      @if (!tasks()) {
         <div
-          class="bg-surface-high size-12 rounded-xl flex items-center justify-center"
+          class="flex flex-col items-center justify-center gap-4 bg-surface-low rounded-lg p-12 border-2 border-light-grey/30 border-dashed"
         >
-          <span class="icon icon-tasksList size-4.5"></span>
+          <div
+            class="bg-surface-high size-12 rounded-xl flex items-center justify-center"
+          >
+            <span class="icon icon-tasksList size-4.5"></span>
+          </div>
+
+          <p>No tasks have been added to this epic yet</p>
+          <a
+            class="flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-3 px-6 rounded-sm cursor-pointer"
+          >
+            <span class="icon icon-pluse size-3"></span>
+
+            <span>Add Tasks</span>
+          </a>
         </div>
-
-        <p>No tasks have been added to this epic yet</p>
-        <a
-          class="hidden md:flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-3 px-6 rounded-sm cursor-pointer"
-        >
-          <span class="icon icon-pluse size-3"></span>
-
-          <span>Add Tasks</span>
-        </a>
-      </div>
+      }
     </div>
   </div>
 </app-modal>

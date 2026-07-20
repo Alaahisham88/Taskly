@@ -10,7 +10,7 @@ import { Component, input, output } from '@angular/core';
 })
 export class ModalComponent {
   width = input('max-w-[1024px]');
-  height = input<string>();
+  height = input('');
   isOpen = input.required<boolean>();
 
   closed = output<void>();

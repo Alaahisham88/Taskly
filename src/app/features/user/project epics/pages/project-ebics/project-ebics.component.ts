@@ -40,6 +40,8 @@ export class ProjectEbicsComponent implements OnInit {
   error = signal<string | null>(null);
   currentProjectId = signal<string | null>(null);
   isEpicDetailsOpen = signal(false);
+  selectedEpicId = signal<string | null>(null);
+  selectedEpic = signal<Epic | null>(null);
 
   searchControl = new FormControl<string>('', { nonNullable: true });
 
@@ -96,12 +98,29 @@ export class ProjectEbicsComponent implements OnInit {
   }
 
   openEpicDetails(epicId: string) {
-    this.currentProjectId.set(epicId);
-    this.isEpicDetailsOpen.set(true);
+    const projectId = this.currentProjectId();
+
+    if (!projectId) return;
+
+    this.epicService
+      .getEpicById(projectId, epicId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (epic) => {
+          console.log(this.selectedEpic());
+          this.selectedEpic.set(epic);
+          this.selectedEpicId.set(epicId);
+          this.isEpicDetailsOpen.set(true);
+        },
+        error: (err) => {
+          console.error(err);
+        },
+      });
   }
 
   closeEpicDetails() {
     this.isEpicDetailsOpen.set(false);
-    this.currentProjectId.set(null);
+    this.selectedEpicId.set(null);
+    this.selectedEpic.set(null);
   }
 }
