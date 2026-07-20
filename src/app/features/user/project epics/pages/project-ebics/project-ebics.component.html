@@ -60,11 +60,24 @@
       />
     </div>
 
-    <!-- @if (isMobile && currentPage < totalPages) {
+    @if (isMobile() && currentPage() < totalPages()) {
       <div #loadMoreTrigger class="h-2"></div>
-    } -->
+    }
+
+    @if (isLoadingMore()) {
+      <div class="flex justify-center items-center py-8 md:hidden">
+        <div class="text-extra-grey">Loading more epics...</div>
+      </div>
+    }
     <div class="hidden md:block">
-      <app-pagination> </app-pagination>
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        [totalCount]="totalCount()"
+        [currentItems]="epics().length"
+        (pageChange)="onPageChange($event)"
+      >
+      </app-pagination>
     </div>
   }
 </section>
