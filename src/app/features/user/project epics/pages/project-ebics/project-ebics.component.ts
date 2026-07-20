@@ -1,4 +1,14 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../../../shared/components/error-state/error-state.component';
@@ -30,13 +40,14 @@ import { EpicDetailsModalComponent } from '../../components/epic-details-modal/e
   templateUrl: './project-ebics.component.html',
   styleUrl: './project-ebics.component.scss',
 })
-export class ProjectEbicsComponent implements OnInit {
+export class ProjectEbicsComponent implements OnInit, OnDestroy {
   private readonly epicService = inject(EpicsService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   epics = signal<Epic[]>([]);
   loading = signal(true);
+  isLoadingMore = signal(false);
   error = signal<string | null>(null);
   currentProjectId = signal<string | null>(null);
   isEpicDetailsOpen = signal(false);
@@ -51,6 +62,33 @@ export class ProjectEbicsComponent implements OnInit {
 
   searchControl = new FormControl<string>('', { nonNullable: true });
 
+  // Infinite scroll
+  private observer?: IntersectionObserver;
+  @ViewChild('loadMoreTrigger')
+  set loadMoreTrigger(element: ElementRef<HTMLDivElement> | undefined) {
+    if (!element || !this.isMobile()) return;
+
+    this.observer?.disconnect();
+
+    this.observer = new IntersectionObserver((entries) => {
+      if (
+        entries[0].isIntersecting &&
+        !this.isLoadingMore() &&
+        this.currentPage() < this.totalPages()
+      ) {
+        this.isLoadingMore.set(true);
+        this.currentPage.update((page) => page + 1);
+        const projectId = this.currentProjectId();
+        if (projectId) {
+          this.loadEpics(projectId);
+        }
+      }
+    });
+
+    this.observer.observe(element.nativeElement);
+  }
+
+  isMobile = computed(() => window.innerWidth < 768);
   headerBreadcrumbs = [
     {
       label: 'Projects',
@@ -81,7 +119,9 @@ export class ProjectEbicsComponent implements OnInit {
   }
 
   loadEpics(projectId: string): void {
-    this.loading.set(true);
+    if (!this.isLoadingMore()) {
+      this.loading.set(true);
+    }
     this.error.set(null);
 
     const limit = this.pageSize();
@@ -89,7 +129,13 @@ export class ProjectEbicsComponent implements OnInit {
 
     this.epicService.getProjectEpics(projectId, limit, offset).subscribe({
       next: (response) => {
-        this.epics.set(response.body ?? []);
+        const newEpics = response.body ?? [];
+
+        if (this.isMobile() && this.currentPage() > 1) {
+          this.epics.update((epics) => [...epics, ...newEpics]);
+        } else {
+          this.epics.set(newEpics);
+        }
 
         const contentRange = response.headers.get('Content-Range');
         if (contentRange) {
@@ -98,10 +144,12 @@ export class ProjectEbicsComponent implements OnInit {
         }
 
         this.loading.set(false);
+        this.isLoadingMore.set(false);
       },
       error: (err) => {
         this.error.set('Failed to load epics');
         this.loading.set(false);
+        this.isLoadingMore.set(false);
         console.error(err);
       },
     });
@@ -156,5 +204,9 @@ export class ProjectEbicsComponent implements OnInit {
     this.epics.update((epics) =>
       epics.map((epic) => (epic.id === updatedEpic.id ? updatedEpic : epic)),
     );
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
   }
 }
