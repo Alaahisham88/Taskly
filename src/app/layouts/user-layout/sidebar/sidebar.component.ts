@@ -33,6 +33,9 @@ export class SidebarComponent {
   private readonly projectSelectionService = inject(ProjectSelectionService);
   readonly currentProjectId = this.projectSelectionService.currentProjectId;
 
+  readonly hasSelectedProject = computed(
+    () => this.currentProjectId() !== null,
+  );
   collapsed = input.required<boolean>();
 
   expanded = computed(() => !this.collapsed());
@@ -50,13 +53,6 @@ export class SidebarComponent {
     const projectId = this.currentProjectId();
 
     return [
-      {
-        label: 'Projects',
-        icon: 'icon-projects',
-        width: 20,
-        height: 16,
-        route: ['/project'],
-      },
       {
         label: 'Project Epics',
         icon: 'icon-ebics',

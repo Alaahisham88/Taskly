@@ -46,6 +46,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadProjects();
+    this.projectSelectionService.clearCurrentProject();
   }
 
   loadProjects(): void {

@@ -1,7 +1,6 @@
 <section
   class="bg-surface-low text-dark-grey p-4 h-screen transition-all duration-400 overflow-auto"
-  [class.min-w-64]="expanded()"
-  [class.min-w-20]="collapsed()"
+  [class]="collapsed() ? 'min-w-20' : 'min-w-64'"
 >
   <div class="logo pb-8">
     <a class="flex items-center px-2 gap-3">
@@ -13,26 +12,40 @@
   </div>
 
   <div class="side-links flex flex-col items-start gap-1 h-3/4">
-    @for (item of sidebarItems(); track item.label) {
-      <a
-        [routerLink]="item.route"
-        routerLinkActive="text-main bg-white shadow-card"
-        class="flex w-full items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
-        (click)="closeMobileMenu()"
-      >
-        <span
-          class="icon"
-          [class]="item.icon"
-          [style.width.px]="item.width"
-          [style.height.px]="item.height"
-        ></span>
+    <a
+      routerLink="/project"
+      routerLinkActive="text-main bg-white shadow-card"
+      class="flex w-full items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
+      (click)="closeMobileMenu()"
+    >
+      <span class="icon icon-projects w-5 h-4"></span>
 
-        @if (expanded()) {
-          <span class="text-sm font-medium">
-            {{ item.label }}
-          </span>
-        }
-      </a>
+      @if (expanded()) {
+        <span class="text-sm font-medium"> Projects </span>
+      }
+    </a>
+    @if (currentProjectId()) {
+      @for (item of sidebarItems(); track item.label) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="text-main bg-white shadow-card"
+          class="flex w-full items-center gap-3 px-3 py-2.5 hover:shadow-card rounded-sm hover:bg-white cursor-pointer"
+          (click)="closeMobileMenu()"
+        >
+          <span
+            class="icon"
+            [class]="item.icon"
+            [style.width.px]="item.width"
+            [style.height.px]="item.height"
+          ></span>
+
+          @if (expanded()) {
+            <span class="text-sm font-medium">
+              {{ item.label }}
+            </span>
+          }
+        </a>
+      }
     }
   </div>
 
