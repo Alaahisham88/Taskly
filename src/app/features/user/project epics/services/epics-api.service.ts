@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { CreateEpicRequest, Epic } from '../../models/Epic';
+import { CreateEpicRequest, Epic, UpdateEpicRequest } from '../../models/Epic';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment.development';
 
@@ -30,6 +30,18 @@ export class EpicsApiService {
       environment.apiUrl +
         `/rest/v1/project_epics?project_id=eq.${projectId}&id=eq.${epicId}`,
       {},
+    );
+  }
+
+  updateEpic(epicId: string, data: UpdateEpicRequest): Observable<Epic[]> {
+    return this.http.patch<Epic[]>(
+      `${environment.apiUrl}/rest/v1/epics?id=eq.${epicId}`,
+      data,
+      {
+        headers: new HttpHeaders({
+          Prefer: 'return=representation',
+        }),
+      },
     );
   }
 }

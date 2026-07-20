@@ -123,4 +123,12 @@ export class ProjectEbicsComponent implements OnInit {
     this.selectedEpicId.set(null);
     this.selectedEpic.set(null);
   }
+
+  onEpicUpdated(updatedEpic: Epic) {
+    this.selectedEpic.set(updatedEpic);
+
+    this.epics.update((epics) =>
+      epics.map((epic) => (epic.id === updatedEpic.id ? updatedEpic : epic)),
+    );
+  }
 }

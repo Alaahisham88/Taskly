@@ -25,3 +25,10 @@ export interface EpicUser {
   email: string;
   department: string;
 }
+
+export interface UpdateEpicRequest {
+  title?: string;
+  description?: string;
+  assignee_id?: string | null;
+  deadline?: string | null;
+}
