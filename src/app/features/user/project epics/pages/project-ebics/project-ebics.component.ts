@@ -43,6 +43,12 @@ export class ProjectEbicsComponent implements OnInit {
   selectedEpicId = signal<string | null>(null);
   selectedEpic = signal<Epic | null>(null);
 
+  // Pagination state
+  currentPage = signal(1);
+  pageSize = signal(5);
+  totalCount = signal(0);
+  totalPages = signal(0);
+
   searchControl = new FormControl<string>('', { nonNullable: true });
 
   headerBreadcrumbs = [
@@ -68,6 +74,8 @@ export class ProjectEbicsComponent implements OnInit {
         if (!projectId) return;
 
         this.currentProjectId.set(projectId);
+        // Reset to page 1 when project changes
+        this.currentPage.set(1);
         this.loadEpics(projectId);
       });
   }
@@ -76,9 +84,19 @@ export class ProjectEbicsComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
-    this.epicService.getProjectEpics(projectId).subscribe({
-      next: (epics) => {
-        this.epics.set(epics);
+    const limit = this.pageSize();
+    const offset = (this.currentPage() - 1) * limit;
+
+    this.epicService.getProjectEpics(projectId, limit, offset).subscribe({
+      next: (response) => {
+        this.epics.set(response.body ?? []);
+
+        const contentRange = response.headers.get('Content-Range');
+        if (contentRange) {
+          this.totalCount.set(Number(contentRange.split('/')[1]));
+          this.totalPages.set(Math.ceil(this.totalCount() / limit));
+        }
+
         this.loading.set(false);
       },
       error: (err) => {
@@ -87,6 +105,14 @@ export class ProjectEbicsComponent implements OnInit {
         console.error(err);
       },
     });
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
+    const projectId = this.currentProjectId();
+    if (projectId) {
+      this.loadEpics(projectId);
+    }
   }
 
   retry(): void {

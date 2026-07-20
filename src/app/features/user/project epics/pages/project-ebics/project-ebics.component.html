@@ -64,7 +64,14 @@
       <div #loadMoreTrigger class="h-2"></div>
     } -->
     <div class="hidden md:block">
-      <app-pagination> </app-pagination>
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        [totalCount]="totalCount()"
+        [currentItems]="epics().length"
+        (pageChange)="onPageChange($event)"
+      >
+      </app-pagination>
     </div>
   }
 </section>

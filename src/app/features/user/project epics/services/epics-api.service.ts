@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { CreateEpicRequest, Epic, UpdateEpicRequest } from '../../models/Epic';
 import { Observable } from 'rxjs';
@@ -18,10 +18,21 @@ export class EpicsApiService {
     });
   }
 
-  getProjectEpics(projectId: string): Observable<Epic[]> {
+  getProjectEpics(
+    projectId: string,
+    limit: number,
+    offset: number,
+  ): Observable<HttpResponse<Epic[]>> {
+    const headers = new HttpHeaders({
+      Prefer: 'count=exact',
+    });
+
     return this.http.get<Epic[]>(
-      environment.apiUrl + `/rest/v1/project_epics?project_id=eq.${projectId}`,
-      {},
+      `${environment.apiUrl}/rest/v1/project_epics?project_id=eq.${projectId}&limit=${limit}&offset=${offset}`,
+      {
+        headers,
+        observe: 'response',
+      },
     );
   }
 
