@@ -22,6 +22,8 @@ import { EpicsService } from '../../services/epics.service';
 import { EpicCardComponent } from '../../components/epic-card/epic-card.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { EpicDetailsModalComponent } from '../../components/epic-details-modal/epic-details-modal.component';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { SkeletonLoadingComponent } from '../../../../../shared/components/skeleton-loading/skeleton-loading.component';
 
 @Component({
   selector: 'app-project-ebics',
@@ -36,6 +38,7 @@ import { EpicDetailsModalComponent } from '../../components/epic-details-modal/e
     RouterLink,
     ModalComponent,
     EpicDetailsModalComponent,
+    SkeletonLoadingComponent,
   ],
   templateUrl: './project-ebics.component.html',
   styleUrl: './project-ebics.component.scss',
@@ -53,12 +56,15 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
   isEpicDetailsOpen = signal(false);
   selectedEpicId = signal<string | null>(null);
   selectedEpic = signal<Epic | null>(null);
+  searchTerm = signal('');
 
   // Pagination state
   currentPage = signal(1);
   pageSize = signal(5);
   totalCount = signal(0);
   totalPages = signal(0);
+
+  skeletonCards = Array(6);
 
   searchControl = new FormControl<string>('', { nonNullable: true });
 
@@ -115,6 +121,22 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
         // Reset to page 1 when project changes
         this.currentPage.set(1);
         this.loadEpics(projectId);
+        this.searchControl.valueChanges
+          .pipe(
+            debounceTime(1000),
+            distinctUntilChanged(),
+            takeUntilDestroyed(this.destroyRef),
+          )
+          .subscribe((value) => {
+            const searchTerm = value.trim();
+            const projectId = this.currentProjectId();
+
+            if (!projectId) return;
+
+            this.searchTerm.set(searchTerm);
+            this.currentPage.set(1);
+            this.loadEpics(projectId);
+          });
       });
   }
 
@@ -126,33 +148,44 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
 
     const limit = this.pageSize();
     const offset = (this.currentPage() - 1) * limit;
+    this.epicService
+      .getProjectEpics({
+        projectId,
+        limit,
+        offset,
+        searchTerm: this.searchTerm(),
+      })
+      .subscribe({
+        next: (response) => {
+          const newEpics = response.body ?? [];
 
-    this.epicService.getProjectEpics(projectId, limit, offset).subscribe({
-      next: (response) => {
-        const newEpics = response.body ?? [];
+          if (this.isMobile() && this.currentPage() > 1) {
+            this.epics.update((epics) => [...epics, ...newEpics]);
+          } else {
+            this.epics.set(newEpics);
+          }
 
-        if (this.isMobile() && this.currentPage() > 1) {
-          this.epics.update((epics) => [...epics, ...newEpics]);
-        } else {
-          this.epics.set(newEpics);
-        }
+          const contentRange = response.headers.get('Content-Range');
 
-        const contentRange = response.headers.get('Content-Range');
-        if (contentRange) {
-          this.totalCount.set(Number(contentRange.split('/')[1]));
-          this.totalPages.set(Math.ceil(this.totalCount() / limit));
-        }
+          if (contentRange) {
+            this.totalCount.set(Number(contentRange.split('/')[1]));
+            this.totalPages.set(Math.ceil(this.totalCount() / limit));
+          }
 
-        this.loading.set(false);
-        this.isLoadingMore.set(false);
-      },
-      error: (err) => {
-        this.error.set('Failed to load epics');
-        this.loading.set(false);
-        this.isLoadingMore.set(false);
-        console.error(err);
-      },
-    });
+          this.loading.set(false);
+          this.isLoadingMore.set(false);
+        },
+        error: (err) => {
+          this.error.set(
+            this.searchTerm()
+              ? 'Failed to search epics'
+              : 'Failed to load epics',
+          );
+          this.loading.set(false);
+          this.isLoadingMore.set(false);
+          console.error(err);
+        },
+      });
   }
 
   onPageChange(page: number): void {
