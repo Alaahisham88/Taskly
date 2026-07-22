@@ -9,11 +9,17 @@ import { RouterLink } from '@angular/router';
   styleUrl: './empty-state.component.scss',
 })
 export class EmptyStateComponent {
+  img = input<boolean>(true);
+
+  button = input<boolean>(true);
+
+  project = input<boolean>();
+
   title = input.required<string>();
 
   description = input.required<string>();
 
-  buttonText = input.required<string>();
+  buttonText = input<string>();
 
-  buttonLink = input.required<string | any[]>();
+  buttonLink = input<string | any[]>();
 }

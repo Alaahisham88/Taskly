@@ -69,10 +69,10 @@
     />
   } @else if (epics().length === 0 && searchTerm()) {
     <app-empty-state
+      [button]="false"
+      [img]="false"
       title="No epics found matching your search."
       description="Try using a different keyword or clear the search to view all project epics."
-      [buttonLink]="['/project', currentProjectId(), 'epics', 'new']"
-      buttonText="Create First Epic"
     />
   } @else {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
