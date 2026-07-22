@@ -32,3 +32,10 @@ export interface UpdateEpicRequest {
   assignee_id?: string | null;
   deadline?: string | null;
 }
+
+export interface ProjectEpicsQuery {
+  projectId: string;
+  limit: number;
+  offset: number;
+  searchTerm?: string;
+}
