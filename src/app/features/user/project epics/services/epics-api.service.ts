@@ -1,6 +1,16 @@
-import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpHeaders,
+  HttpParams,
+  HttpResponse,
+} from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { CreateEpicRequest, Epic, UpdateEpicRequest } from '../../models/Epic';
+import {
+  CreateEpicRequest,
+  Epic,
+  ProjectEpicsQuery,
+  UpdateEpicRequest,
+} from '../../models/Epic';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment.development';
 
@@ -18,18 +28,24 @@ export class EpicsApiService {
     });
   }
 
-  getProjectEpics(
-    projectId: string,
-    limit: number,
-    offset: number,
-  ): Observable<HttpResponse<Epic[]>> {
+  getProjectEpics(query: ProjectEpicsQuery): Observable<HttpResponse<Epic[]>> {
     const headers = new HttpHeaders({
       Prefer: 'count=exact',
     });
 
+    let params = new HttpParams()
+      .set('project_id', `eq.${query.projectId}`)
+      .set('limit', query.limit)
+      .set('offset', query.offset);
+
+    if (query.searchTerm) {
+      params = params.set('title', `ilike.%${query.searchTerm}%`);
+    }
+
     return this.http.get<Epic[]>(
-      `${environment.apiUrl}/rest/v1/project_epics?project_id=eq.${projectId}&limit=${limit}&offset=${offset}`,
+      `${environment.apiUrl}/rest/v1/project_epics`,
       {
+        params,
         headers,
         observe: 'response',
       },
