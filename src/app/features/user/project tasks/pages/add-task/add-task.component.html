@@ -4,4 +4,109 @@
     [title]="'Creat New task'"
     [breadcrumbs]="headerBreadcrumbs"
   />
+
+  <div class="md:bg-white w-full rounded-lg md:shadow-md flex flex-col">
+    <div class="p-6">
+      <form [formGroup]="addTaskForm">
+        <div class="flex flex-col gap-8">
+          <div class="flex flex-col gap-2">
+            <label class="form-label" for="title">
+              title <span class="text-error">*</span>
+            </label>
+
+            <app-form-input
+              id="title"
+              type="text"
+              name="title"
+              placeholder="e.g., Finalize structural schematics"
+              [control]="addTaskForm.controls.title"
+            ></app-form-input>
+          </div>
+
+          <div class="grid grid-cols-2 gap-8">
+            <div class="flex flex-col gap-2">
+              <label class="form-label" for="status"
+                >status <span class="text-error">*</span></label
+              >
+              <app-select-input
+                [control]="addTaskForm.controls.status"
+                [options]="statusOptions"
+                placeholder="TO DO"
+              />
+            </div>
+            <div class="flex flex-col gap-2">
+              <label class="form-label" for="assignee">assignee</label>
+              <app-select-input
+                [control]="addTaskForm.controls.assignee_id"
+                [options]="membersOptions"
+                placeholder="Select Team Member"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label class="form-label" for="epic">epic</label>
+            <app-select-input
+              [control]="addTaskForm.controls.epic_id"
+              [options]="epicOptions"
+              placeholder="Select Epic Link"
+            />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label class="form-label" for="Due Date">Due Date</label>
+            <app-date-input
+              [control]="addTaskForm.controls.due_date"
+              [min]="today"
+            />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <label for="description" class="form-label"> Description </label>
+              <span class="text-label text-extra-grey opacity-60"
+                >Optional</span
+              >
+            </div>
+
+            <textarea
+              formControlName="description"
+              id="description"
+              name="description"
+              type="text"
+              rows="5"
+              class="bg-surface-high mt-1 block w-full p-form-valid-x p-form-valid-y rounded-sm shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md"
+              placeholder="Provide detailed context for this task..."
+            ></textarea>
+            <div class="flex justify-end mt-3">
+              <span class="text-label text-label-grey opacity-60 font-medium"
+                >{{ getControl('description')?.value?.length || 0 }} / 500
+                characters</span
+              >
+            </div>
+          </div>
+
+          <div class="flex justify-end items-center gap-4 pt-6">
+            <button
+              type="button"
+              class="text-sm py-3 px-8 text-extra-grey hover:text-main font-bold"
+            >
+              Cancel
+            </button>
+
+            <button
+              class="bg-primary-gradient shadow-card text-white text-sm font-bold py-3 px-10 rounded-sm cursor-pointer"
+            >
+              Create Task
+              <!-- @if (submitting) {
+                  Saving...
+                } @else {
+                  Create Epic
+                } -->
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 </section>
