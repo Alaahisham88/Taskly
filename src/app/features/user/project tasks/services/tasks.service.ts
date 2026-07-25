@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateTaskRequest } from '../models/Task';
+import { CreateTaskRequest, Task } from '../models/Task';
 import { TasksApiService } from './tasks-api.service';
 
 @Injectable({
@@ -9,7 +9,11 @@ import { TasksApiService } from './tasks-api.service';
 export class TasksService {
   private readonly tasksApiService = inject(TasksApiService);
 
-  createTask(task: CreateTaskRequest): Observable<any> {
+  createTask(task: CreateTaskRequest): Observable<Task[]> {
     return this.tasksApiService.createTask(task);
+  }
+
+  getTasksByEpicId(epicId: string): Observable<Task[]> {
+    return this.tasksApiService.getTasksByEpicId(epicId);
   }
 }
