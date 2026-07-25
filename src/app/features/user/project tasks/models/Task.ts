@@ -30,4 +30,6 @@ export interface Task {
   due_date: string;
   status: TaskStatus;
   task_id: string;
+  assignee_name?: string;
+  assignee_avatar?: string;
 }
