@@ -51,7 +51,7 @@ export class EpicDetailsModalComponent {
   updated = output<Epic>();
 
   membersOptions: SelectOption[] = [];
-
+  membersMap: Map<string, string> = new Map();
   isEditingDescription = signal(false);
 
   isEditingAssignee = signal(false);
@@ -93,47 +93,63 @@ export class EpicDetailsModalComponent {
   deadlineControl = new FormControl('');
 
   constructor() {
-    effect(() => {
-      const epic = this.epic();
+    effect(
+      () => {
+        const epic = this.epic();
 
-      if (!epic) return;
+        if (!epic) return;
 
-      this.titleControl.setValue(epic.title, {
-        emitEvent: false,
-      });
-
-      this.descriptionControl.setValue(epic.description ?? '', {
-        emitEvent: false,
-      });
-
-      this.assigneeControl.setValue(epic.assignee?.sub ?? '', {
-        emitEvent: false,
-      });
-
-      if (this.membersOptions.length === 0) {
-        this.loadMembers(epic.project_id);
-      }
-
-      this.assigneeControl.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          if (this.isEditingAssignee()) {
-            this.updateAssignee();
-          }
+        this.titleControl.setValue(epic.title, {
+          emitEvent: false,
         });
 
-      this.deadlineControl.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.updateDeadline();
+        this.descriptionControl.setValue(epic.description ?? '', {
+          emitEvent: false,
         });
 
-      this.deadlineControl.setValue(epic.deadline ?? '', {
-        emitEvent: false,
-      });
+        this.assigneeControl.setValue(epic.assignee?.sub ?? '', {
+          emitEvent: false,
+        });
 
-      this.loadTasks(epic.id);
-    });
+        if (this.membersOptions.length === 0) {
+          this.loadMembers(epic.project_id);
+        }
+
+        this.assigneeControl.valueChanges
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            if (this.isEditingAssignee()) {
+              this.updateAssignee();
+            }
+          });
+
+        this.deadlineControl.valueChanges
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            this.updateDeadline();
+          });
+
+        this.deadlineControl.setValue(epic.deadline ?? '', {
+          emitEvent: false,
+        });
+
+        this.loadTasks(epic.id);
+      },
+      { allowSignalWrites: true },
+    );
+
+    // Reload tasks when modal opens
+    effect(
+      () => {
+        const isOpen = this.isOpen();
+        const epic = this.epic();
+
+        if (isOpen && epic) {
+          this.loadTasks(epic.id);
+        }
+      },
+      { allowSignalWrites: true },
+    );
   }
 
   updateTitle(): void {
@@ -273,11 +289,21 @@ export class EpicDetailsModalComponent {
             value: member.user_id,
           })),
         ];
+
+        // Populate members map for task display
+        this.membersMap.clear();
+        members.forEach((member) => {
+          this.membersMap.set(member.user_id, member.metadata.name);
+        });
       },
       error: (err) => {
         console.error(err);
       },
     });
+  }
+
+  getAssigneeName(assigneeId: string): string {
+    return this.membersMap.get(assigneeId) || 'Unassigned';
   }
 
   updateDeadline(): void {

@@ -103,18 +103,18 @@
         </div>
       </div>
     </div>
-
     <div class="flex flex-col gap-6">
       <div class="flex items-center justify-between">
         <span>Tasks</span>
         <button
           (click)="onCreateTask()"
-          class="flex items-center gap-1 text-main"
+          class="flex items-center gap-1 text-main cursor-pointer"
         >
           <span class="icon icon-pluse size-4"></span>
           <span>Add Tasks</span>
         </button>
       </div>
+
       @if (tasksLoading()) {
         <!-- Loading State -->
         <div
@@ -129,7 +129,7 @@
         >
           <div class="text-error mb-4">{{ tasksError() }}</div>
           <button
-            (click)="loadTasks(epic()!.id)"
+            (click)="loadTasks(epic()!.epic_id)"
             class="text-main text-sm font-medium hover:underline"
           >
             Retry
@@ -168,22 +168,16 @@
                 <h2 class="font-medium">{{ task.title }}</h2>
 
                 <div class="flex items-center gap-2 rounded-lg pt-1">
-                  @if (task.assignee_avatar) {
-                    <img
-                      [src]="task.assignee_avatar"
-                      [alt]="task.assignee_name || 'Assignee'"
-                      class="size-5 rounded-xl object-cover"
-                    />
-                  } @else if (task.assignee_name) {
+                  @if (task.assignee) {
                     <div
                       class="bg-main flex size-5 items-center justify-center rounded-xl text-[8px] font-bold text-white"
                     >
-                      {{ getInitials(task.assignee_name) }}
+                      {{ getInitials(task.assignee.name) }}
                     </div>
                   }
 
                   <p class="text-xs text-b-nav/60">
-                    {{ task.assignee_name || 'Unassigned' }}
+                    {{ task.assignee.name || 'Unassigned' }}
                   </p>
                 </div>
               </div>
