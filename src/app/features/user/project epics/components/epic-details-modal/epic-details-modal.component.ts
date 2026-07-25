@@ -22,6 +22,7 @@ import { ToastService } from '../../../../../shared/services/toast.service';
 import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
 import { Router } from '@angular/router';
 import { Task } from '../../../project tasks/models/Task';
+import { TasksService } from '../../../project tasks/services/tasks.service';
 
 @Component({
   selector: 'app-epic-details-modal',
@@ -39,6 +40,7 @@ import { Task } from '../../../project tasks/models/Task';
 export class EpicDetailsModalComponent {
   private readonly userService = inject(UserService);
   private readonly epicService = inject(EpicsService);
+  private readonly tasksService = inject(TasksService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
@@ -59,6 +61,9 @@ export class EpicDetailsModalComponent {
   tasks = signal<Task[]>([]);
 
   isTasks = signal<boolean>(false);
+
+  tasksLoading = signal<boolean>(false);
+  tasksError = signal<string | null>(null);
 
   close() {
     this.closed.emit();
@@ -126,6 +131,8 @@ export class EpicDetailsModalComponent {
       this.deadlineControl.setValue(epic.deadline ?? '', {
         emitEvent: false,
       });
+
+      this.loadTasks(epic.id);
     });
   }
 
@@ -314,6 +321,33 @@ export class EpicDetailsModalComponent {
   finishEditDescription(): void {
     this.updateDescription();
     this.isEditingDescription.set(false);
+  }
+
+  loadTasks(epicId: string): void {
+    this.tasksLoading.set(true);
+    this.tasksError.set(null);
+
+    this.tasksService.getTasksByEpicId(epicId).subscribe({
+      next: (tasks) => {
+        this.tasks.set(tasks);
+        this.isTasks.set(tasks.length > 0);
+        this.tasksLoading.set(false);
+      },
+      error: (err) => {
+        this.tasksError.set('Failed to load tasks');
+        this.tasksLoading.set(false);
+        console.error('Error loading tasks:', err);
+      },
+    });
+  }
+
+  formatDate(dateString: string): string {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = date.getDate();
+    const month = date.toLocaleString('en-US', { month: 'short' });
+    const year = date.getFullYear();
+    return `${day} ${month} ${year}`;
   }
 
   onCreateTask(): void {
