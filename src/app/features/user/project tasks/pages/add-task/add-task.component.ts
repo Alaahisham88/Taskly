@@ -48,19 +48,23 @@ export class AddTaskComponent implements OnInit {
   statusOptions: SelectOption[] = [
     {
       label: 'TO DO',
-      value: 'TO DO',
+      value: 'TO_DO',
     },
     {
       label: 'IN PROGRESS',
-      value: 'IN PROGRESS',
+      value: 'IN_PROGRESS',
     },
     {
       label: 'BLOCKED',
       value: 'BLOCKED',
     },
     {
+      label: 'IN REVIEW',
+      value: 'IN_REVIEW',
+    },
+    {
       label: 'READY FOR QA',
-      value: 'READY FOR QA',
+      value: 'READY_FOR_QA',
     },
     {
       label: 'REOPENED',
@@ -68,7 +72,7 @@ export class AddTaskComponent implements OnInit {
     },
     {
       label: 'READY FOR PRODUCTION',
-      value: 'READY FOR PRODUCTION',
+      value: 'READY_FOR_PRODUCTION',
     },
     {
       label: 'DONE',
