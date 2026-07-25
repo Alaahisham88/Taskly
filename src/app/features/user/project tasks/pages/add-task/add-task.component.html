@@ -7,7 +7,7 @@
 
   <div class="md:bg-white w-full rounded-lg md:shadow-md flex flex-col">
     <div class="p-6">
-      <form [formGroup]="addTaskForm">
+      <form [formGroup]="addTaskForm" (ngSubmit)="onSubmit()">
         <div class="flex flex-col gap-8">
           <div class="flex flex-col gap-2">
             <label class="form-label" for="title">
@@ -88,6 +88,7 @@
 
           <div class="flex justify-end items-center gap-4 pt-6">
             <button
+              (click)="onCancel()"
               type="button"
               class="text-sm py-3 px-8 text-extra-grey hover:text-main font-bold"
             >
@@ -95,14 +96,15 @@
             </button>
 
             <button
+              type="submit"
+              [disabled]="submitting"
               class="bg-primary-gradient shadow-card text-white text-sm font-bold py-3 px-10 rounded-sm cursor-pointer"
             >
-              Create Task
-              <!-- @if (submitting) {
-                  Saving...
-                } @else {
-                  Create Epic
-                } -->
+              @if (submitting) {
+                Creating...
+              } @else {
+                Create Task
+              }
             </button>
           </div>
         </div>

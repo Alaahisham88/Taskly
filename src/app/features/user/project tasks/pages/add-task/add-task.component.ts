@@ -11,7 +11,9 @@ import { EpicsService } from '../../../project epics/services/epics.service';
 import { UserService } from '../../../projects/services/user.service';
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
-import { DateInputComponent } from "../../../../../shared/components/date-input/date-input.component";
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
+import { TasksService } from '../../services/tasks.service';
+import { CreateTaskRequest } from '../../models/Task';
 
 @Component({
   selector: 'app-add-task',
@@ -21,14 +23,15 @@ import { DateInputComponent } from "../../../../../shared/components/date-input/
     PageHeaderComponent,
     FormInputComponent,
     SelectInputComponent,
-    DateInputComponent
-],
+    DateInputComponent,
+  ],
   templateUrl: './add-task.component.html',
   styleUrl: './add-task.component.scss',
 })
 export class AddTaskComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly epicsService = inject(EpicsService);
+  private readonly tasksService = inject(TasksService);
   private readonly toastService = inject(ToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly router = inject(Router);
@@ -97,9 +100,9 @@ export class AddTaskComponent implements OnInit {
       '',
       [Validators.required, Validators.minLength(3), Validators.maxLength(50)],
     ],
-    status: [''],
+    status: ['TO_DO' as const],
     assignee_id: [''],
-    epic_id: [''],
+    epic_id: ['', []],
     due_date: ['', [futureDateValidator()]],
     description: ['', [Validators.maxLength(500)]],
   });
@@ -113,6 +116,13 @@ export class AddTaskComponent implements OnInit {
 
     if (this.projectId) {
       this.loadMembers();
+      this.loadEpics();
+
+      // Check if epicId is in query params (from Epic Details Modal)
+      const epicId = this.route.snapshot.queryParamMap.get('epicId');
+      if (epicId) {
+        this.addTaskForm.patchValue({ epic_id: epicId });
+      }
     } else {
       this.error = 'Project ID not found';
     }
@@ -131,5 +141,63 @@ export class AddTaskComponent implements OnInit {
         this.toastService.error('Failed to load project members');
       },
     });
+  }
+
+  loadEpics(): void {
+    this.epicsService.getProjectEpics(this.projectId!, 100, 0).subscribe({
+      next: (response) => {
+        const epics = response.body ?? [];
+        this.epicOptions = epics.map((epic) => {
+          const truncatedTitle =
+            epic.title.length > 100
+              ? epic.title.substring(0, 100) + '...'
+              : epic.title;
+          return {
+            label: `${epic.epic_id} ${truncatedTitle}`,
+            value: epic.id,
+          };
+        });
+      },
+      error: (err) => {
+        console.error('Failed to load epics:', err);
+        this.toastService.error('Failed to load epics');
+      },
+    });
+  }
+
+  onSubmit(): void {
+    if (this.addTaskForm.valid && this.projectId) {
+      this.submitting = true;
+
+      const formValue = this.addTaskForm.getRawValue();
+      const taskData: CreateTaskRequest = {
+        project_id: this.projectId,
+        title: formValue.title,
+        status: formValue.status || 'TO_DO',
+        epic_id: formValue.epic_id || undefined,
+        assignee_id: formValue.assignee_id || undefined,
+        due_date: formValue.due_date || undefined,
+        description: formValue.description || undefined,
+      };
+
+      this.tasksService.createTask(taskData).subscribe({
+        next: () => {
+          this.toastService.success('Task created successfully');
+          this.router.navigate(['/project', this.projectId, 'tasks']);
+        },
+        error: (error) => {
+          this.submitting = false;
+          this.toastService.error(
+            `Failed to create task: ${error.error?.message || 'Unknown error'}`,
+          );
+        },
+      });
+    } else {
+      this.addTaskForm.markAllAsTouched();
+    }
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/project', this.projectId, 'tasks']);
   }
 }
