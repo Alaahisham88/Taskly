@@ -103,16 +103,40 @@
         </div>
       </div>
     </div>
-
     <div class="flex flex-col gap-6">
       <div class="flex items-center justify-between">
         <span>Tasks</span>
-        <a class="flex items-center gap-1 text-main">
+        <button
+          (click)="onCreateTask()"
+          class="flex items-center gap-1 text-main cursor-pointer"
+        >
           <span class="icon icon-pluse size-4"></span>
           <span>Add Tasks</span>
-        </a>
+        </button>
       </div>
-      @if (!tasks()) {
+
+      @if (tasksLoading()) {
+        <!-- Loading State -->
+        <div
+          class="flex items-center justify-center p-12 bg-surface-low rounded-lg border-2 border-light-grey/30 border-dashed"
+        >
+          <div class="text-extra-grey">Loading tasks...</div>
+        </div>
+      } @else if (tasksError()) {
+        <!-- Error State -->
+        <div
+          class="flex flex-col items-center justify-center p-12 bg-surface-low rounded-lg border-2 border-light-grey/30 border-dashed"
+        >
+          <div class="text-error mb-4">{{ tasksError() }}</div>
+          <button
+            (click)="loadTasks(epic()!.epic_id)"
+            class="text-main text-sm font-medium hover:underline"
+          >
+            Retry
+          </button>
+        </div>
+      } @else if (tasks().length === 0) {
+        <!-- Empty State -->
         <div
           class="flex flex-col items-center justify-center gap-4 bg-surface-low rounded-lg p-12 border-2 border-light-grey/30 border-dashed"
         >
@@ -122,14 +146,52 @@
             <span class="icon icon-tasksList size-4.5"></span>
           </div>
 
-          <p>No tasks have been added to this epic yet</p>
-          <a
+          <p>No tasks found for this epic</p>
+
+          <button
+            (click)="onCreateTask()"
             class="flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-3 px-6 rounded-sm cursor-pointer"
           >
             <span class="icon icon-pluse size-3"></span>
 
-            <span>Add Tasks</span>
-          </a>
+            Add Tasks
+          </button>
+        </div>
+      } @else {
+        <!-- Tasks List -->
+        <div class="flex flex-col rounded-lg border border-light-grey/15">
+          @for (task of tasks(); track task.id) {
+            <div
+              class="flex items-center justify-between p-4 border-t border-light-grey/15"
+            >
+              <div class="flex flex-col">
+                <h2 class="font-medium">{{ task.title }}</h2>
+
+                <div class="flex items-center gap-2 rounded-lg pt-1">
+                  @if (task.assignee) {
+                    <div
+                      class="bg-main flex size-5 items-center justify-center rounded-xl text-[8px] font-bold text-white"
+                    >
+                      {{ getInitials(task.assignee.name) }}
+                    </div>
+                  }
+
+                  <p class="text-xs text-b-nav/60">
+                    {{ task.assignee.name || 'Unassigned' }}
+                  </p>
+                </div>
+              </div>
+              <div class="mr-6 flex flex-col gap-1">
+                <span class="text-[10px] font-bold text-b-nav/40 uppercase">
+                  Due Date
+                </span>
+
+                <span class="text-xs font-medium text-b-nav/70">
+                  {{ formatDate(task.due_date) }}
+                </span>
+              </div>
+            </div>
+          }
         </div>
       }
     </div>

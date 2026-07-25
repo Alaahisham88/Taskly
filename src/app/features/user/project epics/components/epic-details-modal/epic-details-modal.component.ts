@@ -20,6 +20,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
+import { Router } from '@angular/router';
+import { Task } from '../../../project tasks/models/Task';
+import { TasksService } from '../../../project tasks/services/tasks.service';
 
 @Component({
   selector: 'app-epic-details-modal',
@@ -37,8 +40,9 @@ import { DateInputComponent } from '../../../../../shared/components/date-input/
 export class EpicDetailsModalComponent {
   private readonly userService = inject(UserService);
   private readonly epicService = inject(EpicsService);
+  private readonly tasksService = inject(TasksService);
   private readonly destroyRef = inject(DestroyRef);
-
+  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
   isOpen = input.required<boolean>();
 
@@ -47,14 +51,19 @@ export class EpicDetailsModalComponent {
   updated = output<Epic>();
 
   membersOptions: SelectOption[] = [];
-
+  membersMap: Map<string, string> = new Map();
   isEditingDescription = signal(false);
 
   isEditingAssignee = signal(false);
 
   closed = output<void>();
 
-  tasks = signal<boolean>(false);
+  tasks = signal<Task[]>([]);
+
+  isTasks = signal<boolean>(false);
+
+  tasksLoading = signal<boolean>(false);
+  tasksError = signal<string | null>(null);
 
   close() {
     this.closed.emit();
@@ -84,45 +93,63 @@ export class EpicDetailsModalComponent {
   deadlineControl = new FormControl('');
 
   constructor() {
-    effect(() => {
-      const epic = this.epic();
+    effect(
+      () => {
+        const epic = this.epic();
 
-      if (!epic) return;
+        if (!epic) return;
 
-      this.titleControl.setValue(epic.title, {
-        emitEvent: false,
-      });
-
-      this.descriptionControl.setValue(epic.description ?? '', {
-        emitEvent: false,
-      });
-
-      this.assigneeControl.setValue(epic.assignee?.sub ?? '', {
-        emitEvent: false,
-      });
-
-      if (this.membersOptions.length === 0) {
-        this.loadMembers(epic.project_id);
-      }
-
-      this.assigneeControl.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          if (this.isEditingAssignee()) {
-            this.updateAssignee();
-          }
+        this.titleControl.setValue(epic.title, {
+          emitEvent: false,
         });
 
-      this.deadlineControl.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.updateDeadline();
+        this.descriptionControl.setValue(epic.description ?? '', {
+          emitEvent: false,
         });
 
-      this.deadlineControl.setValue(epic.deadline ?? '', {
-        emitEvent: false,
-      });
-    });
+        this.assigneeControl.setValue(epic.assignee?.sub ?? '', {
+          emitEvent: false,
+        });
+
+        if (this.membersOptions.length === 0) {
+          this.loadMembers(epic.project_id);
+        }
+
+        this.assigneeControl.valueChanges
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            if (this.isEditingAssignee()) {
+              this.updateAssignee();
+            }
+          });
+
+        this.deadlineControl.valueChanges
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            this.updateDeadline();
+          });
+
+        this.deadlineControl.setValue(epic.deadline ?? '', {
+          emitEvent: false,
+        });
+
+        this.loadTasks(epic.id);
+      },
+      { allowSignalWrites: true },
+    );
+
+    // Reload tasks when modal opens
+    effect(
+      () => {
+        const isOpen = this.isOpen();
+        const epic = this.epic();
+
+        if (isOpen && epic) {
+          this.loadTasks(epic.id);
+        }
+      },
+      { allowSignalWrites: true },
+    );
   }
 
   updateTitle(): void {
@@ -262,11 +289,21 @@ export class EpicDetailsModalComponent {
             value: member.user_id,
           })),
         ];
+
+        // Populate members map for task display
+        this.membersMap.clear();
+        members.forEach((member) => {
+          this.membersMap.set(member.user_id, member.metadata.name);
+        });
       },
       error: (err) => {
         console.error(err);
       },
     });
+  }
+
+  getAssigneeName(assigneeId: string): string {
+    return this.membersMap.get(assigneeId) || 'Unassigned';
   }
 
   updateDeadline(): void {
@@ -310,5 +347,43 @@ export class EpicDetailsModalComponent {
   finishEditDescription(): void {
     this.updateDescription();
     this.isEditingDescription.set(false);
+  }
+
+  loadTasks(epicId: string): void {
+    this.tasksLoading.set(true);
+    this.tasksError.set(null);
+
+    this.tasksService.getTasksByEpicId(epicId).subscribe({
+      next: (tasks) => {
+        this.tasks.set(tasks);
+        this.isTasks.set(tasks.length > 0);
+        this.tasksLoading.set(false);
+      },
+      error: (err) => {
+        this.tasksError.set('Failed to load tasks');
+        this.tasksLoading.set(false);
+        console.error('Error loading tasks:', err);
+      },
+    });
+  }
+
+  formatDate(dateString: string): string {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = date.getDate();
+    const month = date.toLocaleString('en-US', { month: 'short' });
+    const year = date.getFullYear();
+    return `${day} ${month} ${year}`;
+  }
+
+  onCreateTask(): void {
+    const epic = this.epic();
+    if (!epic) return;
+
+    this.router.navigate(['/project', epic.project_id, 'tasks', 'new'], {
+      queryParams: { epicId: epic.id },
+    });
+
+    this.close();
   }
 }
