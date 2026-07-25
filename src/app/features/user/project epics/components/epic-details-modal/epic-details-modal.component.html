@@ -123,13 +123,15 @@
           </div>
 
           <p>No tasks have been added to this epic yet</p>
-          <a
+
+          <button
+            (click)="onCreateTask()"
             class="flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-3 px-6 rounded-sm cursor-pointer"
           >
             <span class="icon icon-pluse size-3"></span>
 
-            <span>Add Tasks</span>
-          </a>
+            Add Tasks
+          </button>
         </div>
       }
     </div>

@@ -20,6 +20,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-epic-details-modal',
@@ -38,7 +39,7 @@ export class EpicDetailsModalComponent {
   private readonly userService = inject(UserService);
   private readonly epicService = inject(EpicsService);
   private readonly destroyRef = inject(DestroyRef);
-
+  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
   isOpen = input.required<boolean>();
 
@@ -310,5 +311,16 @@ export class EpicDetailsModalComponent {
   finishEditDescription(): void {
     this.updateDescription();
     this.isEditingDescription.set(false);
+  }
+
+  onCreateTask(): void {
+    const epic = this.epic();
+    if (!epic) return;
+
+    this.router.navigate(['/project', epic.project_id, 'tasks', 'new'], {
+      queryParams: { epicId: epic.id },
+    });
+
+    this.close();
   }
 }
