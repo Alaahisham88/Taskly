@@ -23,4 +23,15 @@ export class TasksApiService {
       `${environment.apiUrl}/rest/v1/project_tasks?epic_id=eq.${epicId}`,
     );
   }
+
+   getTasksByProjectAndStatus(
+    projectId: string,
+    status: string,
+  ): Observable<Task[]> {
+    return this.http.get<Task[]>(
+      `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}&status=eq.${status}`,
+    );
+  }
+
+  
 }
