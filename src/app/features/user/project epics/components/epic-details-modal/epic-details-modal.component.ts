@@ -21,6 +21,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
 import { Router } from '@angular/router';
+import { Task } from '../../../project tasks/models/Task';
 
 @Component({
   selector: 'app-epic-details-modal',
@@ -55,7 +56,9 @@ export class EpicDetailsModalComponent {
 
   closed = output<void>();
 
-  tasks = signal<boolean>(false);
+  tasks = signal<Task[]>([]);
+
+  isTasks = signal<boolean>(false);
 
   close() {
     this.closed.emit();
