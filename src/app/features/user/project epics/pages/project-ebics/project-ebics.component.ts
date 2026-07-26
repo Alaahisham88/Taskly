@@ -6,6 +6,7 @@ import {
   inject,
   OnDestroy,
   OnInit,
+  NgZone,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -47,6 +48,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
   private readonly epicService = inject(EpicsService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly ngZone = inject(NgZone);
 
   epics = signal<Epic[]>([]);
   loading = signal(true);
@@ -94,7 +96,16 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
     this.observer.observe(element.nativeElement);
   }
 
-  isMobile = computed(() => window.innerWidth < 768);
+  // Re-setup observer when isMobile changes
+  private setupObserver(): void {
+    if (!this.isMobile()) {
+      this.observer?.disconnect();
+      return;
+    }
+  }
+
+  isMobile = signal(window.innerWidth < 768);
+  private wasMobile = window.innerWidth < 768;
   headerBreadcrumbs = [
     {
       label: 'Projects',
@@ -138,9 +149,12 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
             this.loadEpics(projectId);
           });
       });
+
+    // Handle window resize to reset pagination when switching between mobile/desktop
+    window.addEventListener('resize', this.handleResize);
   }
 
-  loadEpics(projectId: string): void {
+  loadEpics(projectId: string, forceReplace: boolean = false): void {
     if (!this.isLoadingMore()) {
       this.loading.set(true);
     }
@@ -148,6 +162,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
 
     const limit = this.pageSize();
     const offset = (this.currentPage() - 1) * limit;
+    
     this.epicService
       .getProjectEpics({
         projectId,
@@ -159,9 +174,14 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
         next: (response) => {
           const newEpics = response.body ?? [];
 
-          if (this.isMobile() && this.currentPage() > 1) {
+          // Force replace if parameter is set (highest priority)
+          if (forceReplace) {
+            this.epics.set(newEpics);
+          } else if (this.isMobile() && this.currentPage() > 1) {
+            // Only append on mobile when loading more pages
             this.epics.update((epics) => [...epics, ...newEpics]);
           } else {
+            // Replace in all other cases (desktop, page 1, etc.)
             this.epics.set(newEpics);
           }
 
@@ -239,7 +259,40 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
     );
   }
 
+  handleResize = (): void => {
+    const currentlyMobile = window.innerWidth < 768;
+    // If switching from mobile to desktop, reset pagination and clear accumulated items
+    if (this.wasMobile && !currentlyMobile) {
+      // Update isMobile FIRST, before clearing data
+      this.isMobile.set(false);
+      this.setupObserver(); // Disconnect observer if switching to desktop
+      
+      // Then clear data and reset pagination
+      this.currentPage.set(1);
+      this.totalPages.set(0);
+      this.totalCount.set(0);
+      this.epics.set([]); // Clear accumulated items from mobile infinite scroll
+      this.isLoadingMore.set(false);
+      this.loading.set(true); // Set loading to true before fetching
+      
+      const projectId = this.currentProjectId();
+      if (projectId) {
+        // Use setTimeout to ensure signal updates are processed
+        setTimeout(() => {
+          this.loadEpics(projectId, true); // Pass forceReplace=true
+        }, 50);
+      }
+    } else if (!this.wasMobile && currentlyMobile) {
+      // Switching from desktop to mobile
+      this.isMobile.set(true);
+    } else {
+      this.isMobile.set(currentlyMobile);
+    }
+    this.wasMobile = currentlyMobile;
+  };
+
   ngOnDestroy(): void {
     this.observer?.disconnect();
+    window.removeEventListener('resize', this.handleResize);
   }
 }
