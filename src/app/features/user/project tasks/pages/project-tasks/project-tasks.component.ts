@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
@@ -31,7 +31,7 @@ import { BreadCrumbComponent } from '../../../../../shared/components/bread-crum
   templateUrl: './project-tasks.component.html',
   styleUrl: './project-tasks.component.scss',
 })
-export class ProjectTasksComponent {
+export class ProjectTasksComponent implements OnInit {
   private readonly tasksService = inject(TasksService);
   private readonly userService = inject(UserService);
   private readonly route = inject(ActivatedRoute);
@@ -115,5 +115,72 @@ export class ProjectTasksComponent {
       .map((part) => part[0])
       .join('')
       .toUpperCase();
+  }
+
+  ngOnInit(): void {
+    this.projectId = this.route.snapshot.paramMap.get('projectId');
+
+    if (this.projectId) {
+      this.loadProject();
+      this.loadAllTasks();
+    }
+  }
+
+  loadProject(): void {
+    this.userService.getProjectById(this.projectId!).subscribe({
+      next: (projects) => {
+        if (projects.length > 0) {
+          this.project.set(projects[0]);
+          this.headerBreadcrumbs = [
+            { label: 'Projects', link: '/project' },
+            { label: projects[0].name, link: `/project/${this.projectId}` },
+            { label: 'Tasks', link: '' },
+          ];
+        }
+      },
+      error: (err) => {
+        console.error('Failed to load project:', err);
+        this.toastService.error('Failed to load project');
+      },
+    });
+  }
+
+  loadAllTasks(): void {
+    this.statusColumns.forEach((column) => {
+      this.loadTasksForStatus(column.status);
+    });
+  }
+
+  loadTasksForStatus(status: TaskStatus): void {
+    const column = this.statusColumns.find((col) => col.status === status);
+    if (!column || !this.projectId) return;
+
+    column.loading = true;
+    column.error = false;
+
+    this.tasksService
+      .getTasksByProjectAndStatus(this.projectId, status)
+      .subscribe({
+        next: (tasks) => {
+          column.tasks = tasks;
+          column.loading = false;
+        },
+        error: (err) => {
+          column.loading = false;
+          column.error = true;
+          console.error(`Failed to load tasks for status ${status}:`, err);
+          this.toastService.error(`Failed to load tasks for ${column.label}`);
+        },
+      });
+  }
+
+  onAddTask(status: TaskStatus): void {
+    this.router.navigate(['/project', this.projectId, 'tasks', 'new'], {
+      queryParams: { status },
+    });
+  }
+
+  onRetryLoad(status: TaskStatus): void {
+    this.loadTasksForStatus(status);
   }
 }
