@@ -3,7 +3,7 @@ export const PROJECT_EBICS_ROUTES: Routes = [
   {
     path: 'project/:projectId/epics',
     loadComponent: () =>
-      import('./pages/project-ebics/project-ebics.component').then(
+      import('./pages/project-epics/project-epics.component').then(
         (c) => c.ProjectEbicsComponent,
       ),
     title: 'Project Ebics',

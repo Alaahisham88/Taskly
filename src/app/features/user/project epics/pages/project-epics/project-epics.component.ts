@@ -42,8 +42,8 @@ import { ToastService } from '../../../../../shared/services/toast.service';
     EpicDetailsModalComponent,
     SkeletonLoadingComponent,
   ],
-  templateUrl: './project-ebics.component.html',
-  styleUrl: './project-ebics.component.scss',
+  templateUrl: './project-epics.component.html',
+  styleUrl: './project-epics.component.scss',
 })
 export class ProjectEbicsComponent implements OnInit, OnDestroy {
   private readonly epicService = inject(EpicsService);

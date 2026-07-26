@@ -3,9 +3,9 @@
     <div>
       <img
         [src]="
-          project()
-            ? 'assets/images/Abstract _Kinetic Blueprint_ Visual Element.png'
-            : 'assets/images/Illustration Concept using Glassmorphism and Tonal Depth.png'
+          !project()
+            ? 'assets/images/emptyStateForProjects.webp'
+            : 'assets/images/emptyStateForEpics.webp'
         "
         [alt]="project() ? 'project arch' : 'epic arch'"
         loading="lazy"
