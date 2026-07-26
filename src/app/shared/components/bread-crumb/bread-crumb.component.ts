@@ -14,5 +14,5 @@ export interface BreadcrumbItem {
   styleUrl: './bread-crumb.component.scss',
 })
 export class BreadCrumbComponent {
-  items = input.required<BreadcrumbItem[]>();
+  items = input.required<BreadcrumbItem[] | undefined>();
 }
