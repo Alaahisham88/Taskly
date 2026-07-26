@@ -25,6 +25,7 @@ import { ModalComponent } from '../../../../../shared/components/modal/modal.com
 import { EpicDetailsModalComponent } from '../../components/epic-details-modal/epic-details-modal.component';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { SkeletonLoadingComponent } from '../../../../../shared/components/skeleton-loading/skeleton-loading.component';
+import { ToastService } from '../../../../../shared/services/toast.service';
 
 @Component({
   selector: 'app-project-ebics',
@@ -49,6 +50,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngZone = inject(NgZone);
+  private readonly toastService = inject(ToastService);
 
   epics = signal<Epic[]>([]);
   loading = signal(true);
@@ -203,7 +205,11 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
           );
           this.loading.set(false);
           this.isLoadingMore.set(false);
-          console.error(err);
+          this.toastService.error(
+            this.searchTerm()
+              ? 'Failed to search epics'
+              : 'Failed to load epics',
+          );
         },
       });
   }
@@ -234,13 +240,12 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (epic) => {
-          console.log(this.selectedEpic());
           this.selectedEpic.set(epic);
           this.selectedEpicId.set(epicId);
           this.isEpicDetailsOpen.set(true);
         },
         error: (err) => {
-          console.error(err);
+          this.toastService.error('Failed to load epic details');
         },
       });
   }
