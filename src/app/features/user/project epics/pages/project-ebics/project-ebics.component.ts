@@ -136,7 +136,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
         this.loadEpics(projectId);
         this.searchControl.valueChanges
           .pipe(
-            debounceTime(1000),
+            debounceTime(500),
             distinctUntilChanged(),
             takeUntilDestroyed(this.destroyRef),
           )
