@@ -1,6 +1,130 @@
-<app-empty-state
-  title="No Projects"
-  description="You don’t have any projects yet. Start by defining your first architectural workspace to begin tracking tasks and epics."
-  buttonText="Create New Project"
-  [buttonLink]="['/project/add']"
-/>
+<section class="p-4 flex flex-col gap-8">
+  <!-- Header -->
+  <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-6">
+      <app-bread-crumb [items]="headerBreadcrumbs"></app-bread-crumb>
+      <div
+        class="flex flex-col gap-3 lg:gap-0 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div class="flex flex-col gap-2">
+          <h2 class="text-4xl font-bold text-dark-grey">Active Workboard</h2>
+
+          <p class="text-label-grey max-w-lg">
+            Curating Project Alpha's production pipeline and milestones.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <app-form-input
+            class="flex-1"
+            id="search"
+            [control]="searchControl"
+            placeholder="Search tasks..."
+            prefixIcon="search"
+          />
+
+          <app-select-input
+            [control]="{ value: currentView() }"
+            [options]="viewOptions"
+            placeholder="Board View"
+            inputClass="w-48 bg-white"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Board View -->
+  @if (currentView() === 'board') {
+    <div class="flex items-center h-full gap-6">
+      @for (column of statusColumns; track column.status) {
+        <div class="flex flex-col gap-4 min-w-2xs min-h-96">
+          <!-- Column Header -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="size-2 rounded-xl bg-light-blue"></div>
+              <h3 class="font-bold text-xs text-grey">{{ column.label }}</h3>
+              <span
+                class="flex items-center justify-center py-0.5 px-1.5 text-[10px] rounded-xs bg-surface-high transition-colors"
+                >{{ column.tasks.length }}</span
+              >
+            </div>
+            <button
+              (click)="onAddTask(column.status)"
+              class="flex items-center justify-center size-6 rounded-lg hover:bg-surface-high"
+            >
+              <span class="icon icon-pluse size-3 text-light-blue"></span>
+            </button>
+          </div>
+
+          <button
+            (click)="onAddTask(column.status)"
+            class="flex items-center justify-center gap-2 border-2 border-dashed border-light-grey/30 py-4 rounded-lg"
+          >
+            <span class="icon icon-circlePluse size-3.5 text-light-blue"></span>
+
+            <span class="uppercase font-bold text-label-grey/60 text-xs"
+              >Add New Task</span
+            >
+          </button>
+          <div class="bg-white">
+            <!-- Loading State -->
+            @if (column.loading) {
+              <div class="flex items-center justify-center flex-1">
+                <div class="text-extra-grey text-sm">Loading...</div>
+              </div>
+            } @else if (column.error) {
+              <!-- Error State -->
+              <div
+                class="flex flex-col items-center justify-center flex-1 gap-2"
+              >
+                <div class="text-error text-sm">Failed to load</div>
+                <button
+                  (click)="onRetryLoad(column.status)"
+                  class="text-main text-sm hover:underline"
+                >
+                  Retry
+                </button>
+              </div>
+            } @else if (column.tasks.length === 0) {
+              <!-- Empty State -->
+              <div class="flex items-center justify-center flex-1">
+                <div class="text-extra-grey text-sm">No tasks</div>
+              </div>
+            } @else {
+              <!-- Tasks List -->
+              <div class="flex flex-col gap-3 flex-1">
+                @for (task of column.tasks; track task.id) {
+                  <div
+                    class="bg-white flex flex-col gap-4 rounded-lg p-4 shadow-sm border border-light-grey/10"
+                  >
+                    <h4 class="font-medium text-sm mb-2">{{ task.title }}</h4>
+
+                    <div class="flex items-center justify-between">
+                      @if (task.due_date) {
+                        <div class="flex items-center gap-2 text-light-blue">
+                          <span class="icon icon-clender size-2.5"></span>
+                          <span class="text-[10px] uppercase font-bold">
+                            {{ task.due_date | date: 'MMM dd' }}
+                          </span>
+                        </div>
+                      }
+
+                      @if (task.assignee) {
+                        <div
+                          class="bg-main flex size-5 items-center justify-center rounded-xl text-[8px] font-bold text-white"
+                        >
+                          {{ getInitials(task.assignee.name) }}
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

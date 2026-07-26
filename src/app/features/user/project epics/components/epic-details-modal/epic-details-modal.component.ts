@@ -51,7 +51,6 @@ export class EpicDetailsModalComponent {
   updated = output<Epic>();
 
   membersOptions: SelectOption[] = [];
-  membersMap: Map<string, string> = new Map();
   isEditingDescription = signal(false);
 
   isEditingAssignee = signal(false);
@@ -277,34 +276,24 @@ export class EpicDetailsModalComponent {
   }
 
   loadMembers(projectId: string): void {
-    this.userService.getProjectMembers(projectId).subscribe({
-      next: (members) => {
-        this.membersOptions = [
-          {
-            label: 'Unassigned',
-            value: '',
-          },
-          ...members.map((member) => ({
-            label: member.metadata.name,
-            value: member.user_id,
-          })),
-        ];
-
-        // Populate members map for task display
-        this.membersMap.clear();
-        members.forEach((member) => {
-          this.membersMap.set(member.user_id, member.metadata.name);
-        });
-      },
-      error: (err) => {
-        console.error(err);
-      },
-    });
-  }
-
-  getAssigneeName(assigneeId: string): string {
-    return this.membersMap.get(assigneeId) || 'Unassigned';
-  }
+  this.userService.getProjectMembers(projectId).subscribe({
+    next: (members) => {
+      this.membersOptions = [
+        {
+          label: 'Unassigned',
+          value: '',
+        },
+        ...members.map((member) => ({
+          label: member.metadata.name,
+          value: member.user_id,
+        })),
+      ];
+    },
+    error: (err) => {
+      console.error(err);
+    },
+  });
+}
 
   updateDeadline(): void {
     const epic = this.epic();

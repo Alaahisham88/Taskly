@@ -16,4 +16,11 @@ export class TasksService {
   getTasksByEpicId(epicId: string): Observable<Task[]> {
     return this.tasksApiService.getTasksByEpicId(epicId);
   }
+
+  getTasksByProjectAndStatus(
+    projectId: string,
+    status: string,
+  ): Observable<Task[]> {
+    return this.tasksApiService.getTasksByProjectAndStatus(projectId, status);
+  }
 }

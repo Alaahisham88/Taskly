@@ -21,7 +21,7 @@ export class SelectInputComponent {
 
   options = input<SelectOption[]>([]);
 
-  control = input.required<FormControl>();
+  control = input.required<any>();
 
   showErrors = input(true);
 }

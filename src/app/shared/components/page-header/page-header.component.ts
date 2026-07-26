@@ -16,5 +16,5 @@ export class PageHeaderComponent {
 
   description = input('');
 
-  breadcrumbs = input.required<BreadcrumbItem[]>();
+  breadcrumbs = input<BreadcrumbItem[]>();
 }
