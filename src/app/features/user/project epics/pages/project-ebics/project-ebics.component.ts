@@ -115,7 +115,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
     },
     {
       label: 'Project name',
-      link: 'project/:projectId',
+      link: `/project/${this.currentProjectId}`,
     },
     {
       label: 'Epics',
@@ -164,7 +164,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
 
     const limit = this.pageSize();
     const offset = (this.currentPage() - 1) * limit;
-    
+
     this.epicService
       .getProjectEpics({
         projectId,
@@ -271,7 +271,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
       // Update isMobile FIRST, before clearing data
       this.isMobile.set(false);
       this.setupObserver(); // Disconnect observer if switching to desktop
-      
+
       // Then clear data and reset pagination
       this.currentPage.set(1);
       this.totalPages.set(0);
@@ -279,7 +279,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
       this.epics.set([]); // Clear accumulated items from mobile infinite scroll
       this.isLoadingMore.set(false);
       this.loading.set(true); // Set loading to true before fetching
-      
+
       const projectId = this.currentProjectId();
       if (projectId) {
         // Use setTimeout to ensure signal updates are processed
