@@ -23,6 +23,7 @@ import { DateInputComponent } from '../../../../../shared/components/date-input/
 import { Router } from '@angular/router';
 import { Task } from '../../../project tasks/models/Task';
 import { TasksService } from '../../../project tasks/services/tasks.service';
+import { TaskDetailsModalComponent } from '../../../project tasks/components/task-details-modal/task-details-modal.component';
 
 @Component({
   selector: 'app-epic-details-modal',
@@ -33,6 +34,7 @@ import { TasksService } from '../../../project tasks/services/tasks.service';
     ReactiveFormsModule,
     SelectInputComponent,
     DateInputComponent,
+    TaskDetailsModalComponent,
   ],
   templateUrl: './epic-details-modal.component.html',
   styleUrl: './epic-details-modal.component.scss',
@@ -64,8 +66,22 @@ export class EpicDetailsModalComponent {
   tasksLoading = signal<boolean>(false);
   tasksError = signal<string | null>(null);
 
+  // Task Details Modal
+  isTaskDetailsOpen = signal(false);
+  selectedTaskId = signal<string | null>(null);
+
   close() {
     this.closed.emit();
+  }
+
+  openTaskDetails(taskId: string): void {
+    this.selectedTaskId.set(taskId);
+    this.isTaskDetailsOpen.set(true);
+  }
+
+  closeTaskDetails(): void {
+    this.isTaskDetailsOpen.set(false);
+    this.selectedTaskId.set(null);
   }
 
   getInitials(name?: string): string {
@@ -276,24 +292,24 @@ export class EpicDetailsModalComponent {
   }
 
   loadMembers(projectId: string): void {
-  this.userService.getProjectMembers(projectId).subscribe({
-    next: (members) => {
-      this.membersOptions = [
-        {
-          label: 'Unassigned',
-          value: '',
-        },
-        ...members.map((member) => ({
-          label: member.metadata.name,
-          value: member.user_id,
-        })),
-      ];
-    },
-    error: (err) => {
-      console.error(err);
-    },
-  });
-}
+    this.userService.getProjectMembers(projectId).subscribe({
+      next: (members) => {
+        this.membersOptions = [
+          {
+            label: 'Unassigned',
+            value: '',
+          },
+          ...members.map((member) => ({
+            label: member.metadata.name,
+            value: member.user_id,
+          })),
+        ];
+      },
+      error: (err) => {
+        console.error(err);
+      },
+    });
+  }
 
   updateDeadline(): void {
     const epic = this.epic();
