@@ -121,6 +121,34 @@
                     </div>
                   </div>
                 }
+
+                <!-- Loading More Indicator -->
+                @if (column.isLoadingMore) {
+                  <div class="flex items-center justify-center py-4">
+                    <div class="text-extra-grey text-sm">Loading more...</div>
+                  </div>
+                }
+
+                <!-- Infinite Scroll Trigger -->
+                @if (column.currentPage < column.totalPages) {
+                  @if (column.status === 'TO_DO') {
+                    <div #toDoTrigger class="h-1"></div>
+                  } @else if (column.status === 'IN_PROGRESS') {
+                    <div #inProgressTrigger class="h-1"></div>
+                  } @else if (column.status === 'BLOCKED') {
+                    <div #blockedTrigger class="h-1"></div>
+                  } @else if (column.status === 'IN_REVIEW') {
+                    <div #inReviewTrigger class="h-1"></div>
+                  } @else if (column.status === 'READY_FOR_QA') {
+                    <div #readyForQaTrigger class="h-1"></div>
+                  } @else if (column.status === 'REOPENED') {
+                    <div #reopenedTrigger class="h-1"></div>
+                  } @else if (column.status === 'READY_FOR_PRODUCTION') {
+                    <div #readyForProductionTrigger class="h-1"></div>
+                  } @else if (column.status === 'DONE') {
+                    <div #doneTrigger class="h-1"></div>
+                  }
+                }
               </div>
             }
           </div>
@@ -225,18 +253,16 @@
               </div>
             }
           </div>
-          <app-pagination
-            [currentPage]="currentPage"
-            [totalPages]="totalPages"
-            [totalCount]="totalCount"
-            [currentItems]="listTasks().length"
-            [itemLabel]="'tasks'"
-            [showInfo]="true"
-            [containerClass]="'flex items-center px-4 py-4 justify-between'"
-            [buttonSize]="'sm'"
-            [style]="'simple'"
-          >
-          </app-pagination>
+          <!-- Infinite Scroll Trigger for Mobile -->
+          @if (listCurrentPage() < listTotalPages()) {
+            <div #mobileLoadMoreTrigger class="h-1"></div>
+          }
+
+          @if (listLoading()) {
+            <div class="flex items-center justify-center py-4">
+              <div class="text-extra-grey text-sm">Loading more...</div>
+            </div>
+          }
         }
       </div>
     } @else {
@@ -341,15 +367,16 @@
             </table>
 
             <app-pagination
-              [currentPage]="currentPage"
-              [totalPages]="totalPages"
-              [totalCount]="totalCount"
+              [currentPage]="listCurrentPage()"
+              [totalPages]="listTotalPages()"
+              [totalCount]="listTotalCount()"
               [currentItems]="listTasks().length"
               [itemLabel]="'tasks'"
               [showInfo]="true"
               [containerClass]="'flex items-center px-6 py-4 justify-between'"
               [buttonSize]="'sm'"
               [style]="'simple'"
+              (pageChange)="loadListTasksPage($event)"
             >
             </app-pagination>
           </div>
