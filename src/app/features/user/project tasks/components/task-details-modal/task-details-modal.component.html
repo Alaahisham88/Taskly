@@ -1,0 +1,189 @@
+<app-modal
+  [isOpen]="isOpen()"
+  (closed)="close()"
+  width="max-w-[896px]"
+  height="h-[870px]"
+>
+  <div class="flex items-center rounded-lg overflow-hidden">
+    <div class="bg-white flex flex-col w-full h-[870px]">
+      <div
+        class="flex flex-col py-6 px-8 gap-2 border-b border-container-valid pb-6"
+      >
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span
+              class="text-main py-0.5 px-2 bg-container-valid/80 font-bold text-xs tracking-wide"
+              >{{ task()?.task_id }}</span
+            >
+            <!-- Epic ID -->
+            @if (task()?.epic) {
+              <div
+                class="flex items-center gap-1.5 p-2 rounded-lg border border-surface-high"
+              >
+                <span class="icon icon-layers size-3 text-label-grey"></span>
+                <p class="text-sm text-dark-grey">
+                  {{ task()?.epic?.epic_id }}
+                </p>
+                <div class="size-6 flex items-center justify-center">
+                  <span class="icon icon-Vector w-2.5 h-1.5"></span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-bold text-dark-grey">{{ task()?.title }}</h2>
+      </div>
+
+      <!-- Task Details -->
+      <div class="flex flex-col p-8 pb-36 gap-2.5">
+        <span class="form-label">description</span>
+        <div class="p-3 border border-surface-high rounded-xl min-h-118">
+          <p class="whitespace-pre-wrap text-sm text-dark-grey">
+            {{ task()?.description || 'No description provided' }}
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="flex items-center justify-between h-full py-4 px-8 bg-surface-low"
+      >
+        <button class="py-1.5 px-3 flex items-center gap-2">
+          <span class="icon icon-link size-3.5"></span>
+          <span class="text-sm text-label-grey font-medium">Copy link</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="close()"
+          class="flex py-2 px-4 bg-surface-high items-center justify-center rounded-sm hover:bg-main/30 transition-colors"
+        >
+          <span class="text-sm">Close</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="flex flex-col p-8.25 gap-6 bg-surface-low w-[320px] h-[870px] border-l border-container-valid"
+    >
+      @if (loading()) {
+        <!-- Loading State -->
+        <div class="flex items-center justify-center py-12">
+          <div class="text-extra-grey text-sm">Loading...</div>
+        </div>
+      } @else if (error()) {
+        <!-- Error State -->
+        <div class="flex items-center justify-center py-12">
+          <div class="text-error text-sm">Task not found</div>
+        </div>
+      } @else if (!task()) {
+        <!-- Empty State -->
+        <div class="flex items-center justify-center py-12">
+          <div class="text-extra-grey text-sm">Task not found</div>
+        </div>
+      } @else {
+        <div class="flex flex-col gap-10">
+          <!-- Status -->
+          <div class="flex flex-col gap-2">
+            <span
+              class="text-xs text-label-grey font-bold uppercase tracking-wide"
+              >Status</span
+            >
+            <div
+              class="flex items-center justify-between px-4 py-2.5 w-full rounded-xs text-[11px] font-bold"
+              [ngClass]="getStatusColor(task()?.status || '')"
+            >
+              <span>
+                {{ formatStatus(task()?.status || '') }}
+              </span>
+
+              <span class="icon icon-Vector w-2.5 h-1.5"></span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-6">
+            <!-- Assignee -->
+            <div class="flex flex-col gap-2">
+              <span
+                class="text-xs text-label-grey font-bold uppercase tracking-wide"
+                >Assignee</span
+              >
+              <div
+                class="flex items-center justify-between p-2 border border-surface-high rounded-lg bg-white"
+              >
+                <div class="flex items-center gap-2">
+                  @if (task()?.assignee) {
+                    <div
+                      class="bg-main flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+                    >
+                      {{ getInitials(task()?.assignee?.name) }}
+                    </div>
+                    <p class="text-sm text-dark-grey font-semibold">
+                      {{ task()?.assignee?.name }}
+                    </p>
+                  } @else {
+                    <p class="text-sm text-label-grey">Unassigned</p>
+                  }
+                </div>
+
+                <span class="icon icon-Vector w-2.5 h-1.5"></span>
+              </div>
+            </div>
+
+            <!-- Reporter -->
+            <div class="flex flex-col gap-2">
+              <span
+                class="text-xs text-label-grey uppercase font-bold tracking-wide"
+                >Reporter</span
+              >
+              <div class="flex items-center gap-2">
+                <div
+                  class="bg-main flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+                >
+                  {{ getInitials(task()?.created_by?.name) }}
+                </div>
+                <p class="text-sm text-dark-grey font-semibold">
+                  {{ task()?.created_by?.name }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-4 pt-4 border-t border-light-grey/20">
+            <!-- Due Date -->
+            <div class="flex flex-col gap-2">
+              <span class="text-xs text-label-grey font-bold tracking-wide"
+                >Due Date</span
+              >
+              <div
+                class="flex items-center justify-between p-2 border border-surface-high rounded-lg bg-white"
+              >
+                <div class="flex items-center gap-2">
+                  <span class="icon icon-clender size-3 text-label-grey"></span>
+                  <p class="text-sm text-dark-grey">
+                    @if (task()?.due_date) {
+                      {{ task()?.due_date | date: 'MMM dd, yyyy' }}
+                    } @else {
+                      -
+                    }
+                  </p>
+                </div>
+
+                <span class="icon icon-Vector w-2.5 h-1.5"></span>
+              </div>
+            </div>
+
+            <!-- Created At -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-label-grey font-bold">Created At</span>
+
+              <p class="text-sm text-dark-grey font-medium">
+                {{ task()?.created_at | date: 'dd MMM yyyy' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</app-modal>
