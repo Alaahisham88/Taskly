@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment.development';
@@ -24,19 +24,49 @@ export class TasksApiService {
     );
   }
 
-   getTasksByProjectAndStatus(
+  getTasksByProjectAndStatus(
     projectId: string,
     status: string,
-  ): Observable<Task[]> {
-    return this.http.get<Task[]>(
-      `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}&status=eq.${status}`,
-    );
+    limit?: number,
+    offset?: number,
+  ): Observable<HttpResponse<Task[]>> {
+    let url = `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}&status=eq.${status}`;
+    
+    if (limit !== undefined) {
+      url += `&limit=${limit}`;
+    }
+    if (offset !== undefined) {
+      url += `&offset=${offset}`;
+    }
+    
+    return this.http.get<Task[]>(url, {
+      observe: 'response',
+      headers: new HttpHeaders({
+        Prefer: 'count=exact',
+      }),
+    });
   }
 
-  getTasksByProject(projectId: string): Observable<Task[]> {
-    return this.http.get<Task[]>(
-      `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}`,
-    );
+  getTasksByProject(
+    projectId: string,
+    limit?: number,
+    offset?: number,
+  ): Observable<HttpResponse<Task[]>> {
+    let url = `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}`;
+    
+    if (limit !== undefined) {
+      url += `&limit=${limit}`;
+    }
+    if (offset !== undefined) {
+      url += `&offset=${offset}`;
+    }
+    
+    return this.http.get<Task[]>(url, {
+      observe: 'response',
+      headers: new HttpHeaders({
+        Prefer: 'count=exact',
+      }),
+    });
   }
 
   getTaskById(projectId: string, taskId: string): Observable<Task[]> {
