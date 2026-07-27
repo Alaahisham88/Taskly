@@ -23,4 +23,8 @@ export class TasksService {
   ): Observable<Task[]> {
     return this.tasksApiService.getTasksByProjectAndStatus(projectId, status);
   }
+
+  getTasksByProject(projectId: string): Observable<Task[]> {
+    return this.tasksApiService.getTasksByProject(projectId);
+  }
 }
