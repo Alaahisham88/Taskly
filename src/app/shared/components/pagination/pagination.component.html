@@ -5,39 +5,64 @@
     </p>
   }
 
-  <nav class="flex items-center gap-2">
-    <!-- Previous -->
-    <button
-      [disabled]="currentPage === 1"
-      (click)="previousPage()"
-      class="flex items-center justify-center rounded border border-outline text-label-grey cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-      [ngClass]="getButtonSizeClass()"
-    >
-      <span class="icon icon-collapse size-3"></span>
-    </button>
-
-    @for (page of pages; track page) {
+  @if (style === 'full') {
+    <nav class="flex items-center gap-2">
+      <!-- Previous -->
       <button
-        class="rounded font-medium cursor-pointer"
+        [disabled]="currentPage === 1"
+        (click)="previousPage()"
+        class="flex items-center justify-center rounded border border-outline text-label-grey cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         [ngClass]="getButtonSizeClass()"
-        [class.bg-main]="page === currentPage"
-        [class.text-white]="page === currentPage"
-        [class.border]="page !== currentPage"
-        [class.border-outline]="page !== currentPage"
-        [class.text-dark-grey]="page !== currentPage"
-        (click)="changePage(page)"
       >
-        {{ page }}
+        <span class="icon icon-collapse size-3"></span>
       </button>
-    }
-    <!-- Next -->
-    <button
-      [disabled]="currentPage === totalPages"
-      (click)="nextPage()"
-      class="flex items-center justify-center rounded border border-outline text-dark-grey hover:bg-surface-low cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-      [ngClass]="getButtonSizeClass()"
-    >
-      <span class="icon icon-expand size-3"></span>
-    </button>
-  </nav>
+
+      @for (page of pages; track page) {
+        <button
+          class="rounded font-medium cursor-pointer"
+          [ngClass]="getButtonSizeClass()"
+          [class.bg-main]="page === currentPage"
+          [class.text-white]="page === currentPage"
+          [class.border]="page !== currentPage"
+          [class.border-outline]="page !== currentPage"
+          [class.text-dark-grey]="page !== currentPage"
+          (click)="changePage(page)"
+        >
+          {{ page }}
+        </button>
+      }
+      <!-- Next -->
+      <button
+        [disabled]="currentPage === totalPages"
+        (click)="nextPage()"
+        class="flex items-center justify-center rounded border border-outline text-dark-grey hover:bg-surface-low cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        [ngClass]="getButtonSizeClass()"
+      >
+        <span class="icon icon-expand size-3"></span>
+      </button>
+    </nav>
+  } @else {
+    <!-- Simple style: < page 1 of 5 > -->
+    <nav class="flex items-center gap-3">
+      <button
+        [disabled]="currentPage === 1"
+        (click)="previousPage()"
+        class="flex items-center justify-center rounded text-label-grey cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:text-dark-grey"
+      >
+        <span class="icon icon-collapse size-3"></span>
+      </button>
+
+      <span class="text-sm text-label-grey">
+        page {{ currentPage }} of {{ totalPages }}
+      </span>
+
+      <button
+        [disabled]="currentPage === totalPages"
+        (click)="nextPage()"
+        class="flex items-center justify-center rounded text-dark-grey cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:text-dark-grey"
+      >
+        <span class="icon icon-expand size-3"></span>
+      </button>
+    </nav>
+  }
 </section>

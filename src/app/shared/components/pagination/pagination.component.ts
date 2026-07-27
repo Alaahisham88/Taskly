@@ -25,6 +25,8 @@ export class PaginationComponent {
 
   @Input() buttonSize: 'sm' | 'md' | 'lg' = 'md';
 
+  @Input() style: 'full' | 'simple' = 'full';
+
   @Output() pageChange = new EventEmitter<number>();
 
   get pages(): number[] {
