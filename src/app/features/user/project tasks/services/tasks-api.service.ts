@@ -33,5 +33,10 @@ export class TasksApiService {
     );
   }
 
-  
+  getTasksByProject(projectId: string): Observable<Task[]> {
+    return this.http.get<Task[]>(
+      `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}`,
+    );
+  }
+
 }
