@@ -1,199 +1,215 @@
-<app-modal [isOpen]="isOpen()" (closed)="close()" width="max-w-[672px]">
-  <div class="flex flex-col gap-4 border-b border-light-grey/15 pb-8">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="icon icon-epicDetails w-5 h-3.5 text-main"></span>
-        <span class="text-b-nav opacity-60 font-bold text-xs tracking-wide">{{
-          epic()?.epic_id
-        }}</span>
-      </div>
-      <button
-        type="button"
-        (click)="close()"
-        class="absolute top-6 right-6 flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
-      >
-        <span class="icon icon-close size-3.5"></span>
-      </button>
-    </div>
-
-    <input
-      type="text"
-      [formControl]="titleControl"
-      (blur)="updateTitle()"
-      class="w-full rounded-xl border border-surface-high p-3 text-2xl font-bold outline-none focus:border-main"
-    />
-  </div>
-
-  <div class="pt-8 flex flex-col gap-8">
-    <div class="p-3 border border-surface-high rounded-xl min-h-37.5">
-      @if (!isEditingDescription()) {
-        <p
-          class="whitespace-pre-wrap cursor-text"
-          (click)="startEditDescription()"
-        >
-          {{ epic()?.description || 'No description provided' }}
-        </p>
-      } @else {
-        <textarea
-          [formControl]="descriptionControl"
-          (blur)="finishEditDescription()"
-          rows="5"
-          class="w-full resize-none bg-transparent outline-none"
-          autofocus
-        ></textarea>
-      }
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-      <div class="flex flex-col gap-2">
-        <span>created by</span>
-        <div class="flex items-center gap-2">
-          <div
-            class="size-7 text-[10px] rounded-xl bg-main flex items-center justify-center font-bold text-white"
-          >
-            {{ getInitials(epic()?.created_by?.name) }}
-          </div>
-          <p>{{ epic()?.created_by?.name }}</p>
-        </div>
-      </div>
-      <div class="flex flex-col gap-2">
-        <span>Assignee</span>
-
-        @if (!isEditingAssignee()) {
-          <div
-            (click)="isEditingAssignee.set(true)"
-            class="flex cursor-pointer items-center gap-2 rounded-lg border border-surface-high p-2"
-          >
-            <div
-              class="bg-main flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
-            >
-              {{ getInitials(epic()?.assignee?.name) }}
-            </div>
-
-            <p>
-              {{ epic()?.assignee?.name || 'Unassigned' }}
-            </p>
-          </div>
-        } @else {
-          <app-select-input
-            [control]="assigneeControl"
-            [options]="membersOptions"
-            placeholder="Select assignee"
-            inputClass="bg-white border border-surface-high rounded-lg shadow-none py-2 px-3"
-          />
-        }
-      </div>
-      <div class="flex flex-col gap-2">
-        <span>Deadline</span>
-        <app-date-input
-          [control]="deadlineControl"
-          [showErrors]="false"
-          inputClass="bg-white border border-surface-high rounded-lg px-3 py-2 shadow-none w-full"
-        />
-      </div>
-      <div class="flex flex-col gap-2">
-        <span>Created At</span>
-        <div
-          class="flex items-center gap-2 p-2 border border-surface-high rounded-lg"
-        >
-          <span class="icon icon-clender size-3"></span>
-
-          <p>
-            {{ epic()?.created_at | date: 'MMM d, y' }}
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="flex flex-col gap-6">
+<app-modal
+  [isOpen]="isOpen()"
+  (closed)="close()"
+  width="max-w-[672px]"
+  height="max-h-[921px]"
+>
+  <div class="p-8">
+    <div class="flex flex-col gap-4 border-b border-light-grey/15 pb-8">
       <div class="flex items-center justify-between">
-        <span>Tasks</span>
+        <div class="flex items-center gap-2">
+          <span class="icon icon-epicDetails w-5 h-3.5 text-main"></span>
+          <span class="text-b-nav opacity-60 font-bold text-xs tracking-wide">{{
+            epic()?.epic_id
+          }}</span>
+        </div>
         <button
-          (click)="onCreateTask()"
-          class="flex items-center gap-1 text-main cursor-pointer"
+          type="button"
+          (click)="close()"
+          class="absolute top-6 right-6 flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
         >
-          <span class="icon icon-pluse size-4"></span>
-          <span>Add Tasks</span>
+          <span class="icon icon-close size-3.5"></span>
         </button>
       </div>
 
-      @if (tasksLoading()) {
-        <!-- Loading State -->
-        <div
-          class="flex items-center justify-center p-12 bg-surface-low rounded-lg border-2 border-light-grey/30 border-dashed"
-        >
-          <div class="text-extra-grey">Loading tasks...</div>
-        </div>
-      } @else if (tasksError()) {
-        <!-- Error State -->
-        <div
-          class="flex flex-col items-center justify-center p-12 bg-surface-low rounded-lg border-2 border-light-grey/30 border-dashed"
-        >
-          <div class="text-error mb-4">{{ tasksError() }}</div>
-          <button
-            (click)="loadTasks(epic()!.epic_id)"
-            class="text-main text-sm font-medium hover:underline"
-          >
-            Retry
-          </button>
-        </div>
-      } @else if (tasks().length === 0) {
-        <!-- Empty State -->
-        <div
-          class="flex flex-col items-center justify-center gap-4 bg-surface-low rounded-lg p-12 border-2 border-light-grey/30 border-dashed"
-        >
-          <div
-            class="bg-surface-high size-12 rounded-xl flex items-center justify-center"
-          >
-            <span class="icon icon-tasksList size-4.5"></span>
-          </div>
+      <input
+        type="text"
+        [formControl]="titleControl"
+        (blur)="updateTitle()"
+        class="w-full rounded-xl border border-surface-high p-3 text-2xl font-bold outline-none focus:border-main"
+      />
+    </div>
 
-          <p>No tasks found for this epic</p>
-
-          <button
-            (click)="onCreateTask()"
-            class="flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-3 px-6 rounded-sm cursor-pointer"
+    <div class="pt-8 flex flex-col gap-8">
+      <div class="p-3 border border-surface-high rounded-xl min-h-37.5">
+        @if (!isEditingDescription()) {
+          <p
+            class="whitespace-pre-wrap cursor-text"
+            (click)="startEditDescription()"
           >
-            <span class="icon icon-pluse size-3"></span>
-
-            Add Tasks
-          </button>
-        </div>
-      } @else {
-        <!-- Tasks List -->
-        <div class="flex flex-col rounded-lg border border-light-grey/15">
-          @for (task of tasks(); track task.id) {
+            {{ epic()?.description || 'No description provided' }}
+          </p>
+        } @else {
+          <textarea
+            [formControl]="descriptionControl"
+            (blur)="finishEditDescription()"
+            rows="5"
+            class="w-full resize-none bg-transparent outline-none"
+            autofocus
+          ></textarea>
+        }
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <div class="flex flex-col gap-2">
+          <span>created by</span>
+          <div class="flex items-center gap-2">
             <div
-              class="flex items-center justify-between p-4 border-t border-light-grey/15"
+              class="size-7 text-[10px] rounded-xl bg-main flex items-center justify-center font-bold text-white"
             >
-              <div class="flex flex-col">
-                <h2 class="font-medium">{{ task.title }}</h2>
-
-                <div class="flex items-center gap-2 rounded-lg pt-1">
-                  @if (task.assignee) {
-                    <div
-                      class="bg-main flex size-5 items-center justify-center rounded-xl text-[8px] font-bold text-white"
-                    >
-                      {{ getInitials(task.assignee.name) }}
-                    </div>
-                  }
-
-                  <p class="text-xs text-b-nav/60">
-                    {{ task.assignee.name || 'Unassigned' }}
-                  </p>
-                </div>
-              </div>
-              <div class="mr-6 flex flex-col gap-1">
-                <span class="text-[10px] font-bold text-b-nav/40 uppercase">
-                  Due Date
-                </span>
-
-                <span class="text-xs font-medium text-b-nav/70">
-                  {{ formatDate(task.due_date) }}
-                </span>
-              </div>
+              {{ getInitials(epic()?.created_by?.name) }}
             </div>
+            <p>{{ epic()?.created_by?.name }}</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span>Assignee</span>
+
+          @if (!isEditingAssignee()) {
+            <div
+              (click)="isEditingAssignee.set(true)"
+              class="flex cursor-pointer items-center gap-2 rounded-lg border border-surface-high p-2"
+            >
+              <div
+                class="bg-main flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+              >
+                {{ getInitials(epic()?.assignee?.name) }}
+              </div>
+
+              <p>
+                {{ epic()?.assignee?.name || 'Unassigned' }}
+              </p>
+            </div>
+          } @else {
+            <app-select-input
+              [control]="assigneeControl"
+              [options]="membersOptions"
+              placeholder="Select assignee"
+              inputClass="bg-white border border-surface-high rounded-lg shadow-none py-2 px-3"
+            />
           }
         </div>
-      }
+        <div class="flex flex-col gap-2">
+          <span>Deadline</span>
+          <app-date-input
+            [control]="deadlineControl"
+            [showErrors]="false"
+            inputClass="bg-white border border-surface-high rounded-lg px-3 py-2 shadow-none w-full"
+          />
+        </div>
+        <div class="flex flex-col gap-2">
+          <span>Created At</span>
+          <div
+            class="flex items-center gap-2 p-2 border border-surface-high rounded-lg"
+          >
+            <span class="icon icon-clender size-3"></span>
+
+            <p>
+              {{ epic()?.created_at | date: 'MMM d, y' }}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <span>Tasks</span>
+          <button
+            (click)="onCreateTask()"
+            class="flex items-center gap-1 text-main cursor-pointer"
+          >
+            <span class="icon icon-pluse size-4"></span>
+            <span>Add Tasks</span>
+          </button>
+        </div>
+
+        @if (tasksLoading()) {
+          <!-- Loading State -->
+          <div
+            class="flex items-center justify-center p-12 bg-surface-low rounded-lg border-2 border-light-grey/30 border-dashed"
+          >
+            <div class="text-extra-grey">Loading tasks...</div>
+          </div>
+        } @else if (tasksError()) {
+          <!-- Error State -->
+          <div
+            class="flex flex-col items-center justify-center p-12 bg-surface-low rounded-lg border-2 border-light-grey/30 border-dashed"
+          >
+            <div class="text-error mb-4">{{ tasksError() }}</div>
+            <button
+              (click)="loadTasks(epic()!.epic_id)"
+              class="text-main text-sm font-medium hover:underline"
+            >
+              Retry
+            </button>
+          </div>
+        } @else if (tasks().length === 0) {
+          <!-- Empty State -->
+          <div
+            class="flex flex-col items-center justify-center gap-4 bg-surface-low rounded-lg p-12 border-2 border-light-grey/30 border-dashed"
+          >
+            <div
+              class="bg-surface-high size-12 rounded-xl flex items-center justify-center"
+            >
+              <span class="icon icon-tasksList size-4.5"></span>
+            </div>
+
+            <p>No tasks found for this epic</p>
+
+            <button
+              (click)="onCreateTask()"
+              class="flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-3 px-6 rounded-sm cursor-pointer"
+            >
+              <span class="icon icon-pluse size-3"></span>
+
+              Add Tasks
+            </button>
+          </div>
+        } @else {
+          <!-- Tasks List -->
+          <div class="flex flex-col rounded-lg border border-light-grey/15">
+            @for (task of tasks(); track task.id) {
+              <div
+                (click)="openTaskDetails(task.id)"
+                class="flex items-center justify-between p-4 border-t border-light-grey/15 cursor-pointer hover:bg-surface-low transition-colors"
+              >
+                <div class="flex flex-col">
+                  <h2 class="font-medium">{{ task.title }}</h2>
+
+                  <div class="flex items-center gap-2 rounded-lg pt-1">
+                    @if (task.assignee) {
+                      <div
+                        class="bg-main flex size-5 items-center justify-center rounded-xl text-[8px] font-bold text-white"
+                      >
+                        {{ getInitials(task.assignee.name) }}
+                      </div>
+                    }
+
+                    <p class="text-xs text-b-nav/60">
+                      {{ task.assignee.name || 'Unassigned' }}
+                    </p>
+                  </div>
+                </div>
+                <div class="mr-6 flex flex-col gap-1">
+                  <span class="text-[10px] font-bold text-b-nav/40 uppercase">
+                    Due Date
+                  </span>
+
+                  <span class="text-xs font-medium text-b-nav/70">
+                    {{ formatDate(task.due_date) }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
     </div>
+
+    <!-- Task Details Modal -->
+    <app-task-details-modal
+      [isOpen]="isTaskDetailsOpen()"
+      [projectId]="epic()?.project_id"
+      [taskId]="selectedTaskId()"
+      (closed)="closeTaskDetails()"
+    />
   </div>
 </app-modal>
