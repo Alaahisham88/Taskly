@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-pagination',
   standalone: true,
-  imports: [],
+  imports: [NgClass],
   templateUrl: './pagination.component.html',
   styleUrl: './pagination.component.scss',
 })
@@ -16,10 +17,27 @@ export class PaginationComponent {
 
   @Input() totalPages = 1;
 
+  @Input() itemLabel = 'items';
+
+  @Input() showInfo = true;
+
+  @Input() containerClass = '';
+
+  @Input() buttonSize: 'sm' | 'md' | 'lg' = 'md';
+
   @Output() pageChange = new EventEmitter<number>();
 
   get pages(): number[] {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+  }
+
+  getButtonSizeClass(): string {
+    const sizeClasses = {
+      sm: 'w-6 h-6 text-xs',
+      md: 'w-8 h-8 text-sm',
+      lg: 'w-10 h-10 text-base',
+    };
+    return sizeClasses[this.buttonSize];
   }
 
   previousPage(): void {
