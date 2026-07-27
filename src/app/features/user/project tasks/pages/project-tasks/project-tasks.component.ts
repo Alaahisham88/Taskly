@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { DatePipe, NgClass } from '@angular/common';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
@@ -15,18 +15,22 @@ import { UserService } from '../../../projects/services/user.service';
 import { Task, TaskStatus } from '../../models/Task';
 import { TasksService } from '../../services/tasks.service';
 import { BreadCrumbComponent } from '../../../../../shared/components/bread-crumb/bread-crumb.component';
+import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-project-tasks',
   standalone: true,
   imports: [
     DatePipe,
+    NgClass,
     EmptyStateComponent,
     PageHeaderComponent,
     FormInputComponent,
     SelectInputComponent,
     ReactiveFormsModule,
     BreadCrumbComponent,
+    PaginationComponent,
   ],
   templateUrl: './project-tasks.component.html',
   styleUrl: './project-tasks.component.scss',
@@ -37,17 +41,29 @@ export class ProjectTasksComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   projectId: string | null = null;
   project = signal<Project | null>(null);
 
   searchControl = new FormControl<string>('', { nonNullable: true });
+  viewControl = new FormControl<'board' | 'list'>('board', { nonNullable: true });
 
   currentView = signal<'board' | 'list'>('board');
   viewOptions: SelectOption[] = [
     { label: 'List View', value: 'list' },
     { label: 'Board View', value: 'board' },
   ];
+
+  // List view state
+  listTasks = signal<Task[]>([]);
+  listLoading = signal(true);
+  listError = signal(false);
+
+  // Pagination UI only (no functionality)
+  currentPage = 1;
+  totalPages = 1;
+  totalCount = 1;
 
   statusColumns: {
     status: TaskStatus;
@@ -119,10 +135,27 @@ export class ProjectTasksComponent implements OnInit {
 
   ngOnInit(): void {
     this.projectId = this.route.snapshot.paramMap.get('projectId');
+    const view = this.route.snapshot.queryParamMap.get('view') as 'board' | 'list' | null;
+
+    if (view) {
+      this.currentView.set(view);
+      this.viewControl.setValue(view);
+    }
+
+    // Subscribe to view control changes
+    this.viewControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((newView) => {
+        this.onViewChange(newView);
+      });
 
     if (this.projectId) {
       this.loadProject();
-      this.loadAllTasks();
+      if (this.currentView() === 'board') {
+        this.loadAllTasks();
+      } else {
+        this.loadListTasks();
+      }
     }
   }
 
@@ -182,5 +215,84 @@ export class ProjectTasksComponent implements OnInit {
 
   onRetryLoad(status: TaskStatus): void {
     this.loadTasksForStatus(status);
+  }
+
+  loadListTasks(): void {
+    if (!this.projectId) return;
+
+    this.listLoading.set(true);
+    this.listError.set(false);
+
+    this.tasksService.getTasksByProject(this.projectId).subscribe({
+      next: (tasks) => {
+        this.listTasks.set(tasks);
+        this.listLoading.set(false);
+        // Update pagination UI values (no functionality)
+        this.totalCount = tasks.length;
+        this.totalPages = Math.ceil(tasks.length / 10) || 1;
+      },
+      error: (err) => {
+        this.listLoading.set(false);
+        this.listError.set(true);
+        this.toastService.error('Failed to load tasks');
+      },
+    });
+  }
+
+  onViewChange(view: 'board' | 'list'): void {
+    this.currentView.set(view);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { view },
+      queryParamsHandling: 'merge',
+    });
+
+    if (this.projectId) {
+      if (view === 'board') {
+        this.loadAllTasks();
+      } else {
+        this.loadListTasks();
+      }
+    }
+  }
+
+  formatStatus(status: string): string {
+    return status.replace(/_/g, ' ');
+  }
+
+  getStatusColor(status: string): string {
+    const statusColors: { [key: string]: string } = {
+      'TO_DO': 'bg-blue-50 text-blue-700',
+      'IN_PROGRESS': 'bg-yellow-50 text-yellow-700',
+      'BLOCKED': 'bg-red-50 text-red-700',
+      'IN_REVIEW': 'bg-purple-50 text-purple-700',
+      'READY_FOR_QA': 'bg-orange-50 text-orange-700',
+      'REOPENED': 'bg-pink-50 text-pink-700',
+      'READY_FOR_PRODUCTION': 'bg-cyan-50 text-cyan-700',
+      'DONE': 'bg-green-50 text-green-700',
+    };
+    return statusColors[status] || 'bg-gray-50 text-gray-700';
+  }
+
+  getAssigneeColor(assigneeName: string): string {
+    const colors = [
+      'bg-main',
+      'bg-light-blue',
+      'bg-light-navy',
+      'bg-purple',
+      'bg-pink',
+      'bg-orange',
+      'bg-green',
+      'bg-cyan',
+    ];
+    let hash = 0;
+    for (let i = 0; i < assigneeName.length; i++) {
+      hash = assigneeName.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  onAddTaskList(): void {
+    this.router.navigate(['/project', this.projectId, 'tasks', 'new']);
   }
 }
