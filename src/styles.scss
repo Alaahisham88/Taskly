@@ -244,6 +244,10 @@ body{
   @include icon('/assets/icons/tasksList.svg');
 
 }
+.icon-link {
+  @include icon('/assets/icons/link.svg');
+
+}
 // -----------------------classes------------------------
 .form-label{
   font-weight: 700;

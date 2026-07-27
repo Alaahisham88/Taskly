@@ -18,6 +18,7 @@ import { BreadCrumbComponent } from '../../../../../shared/components/bread-crum
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent } from 'rxjs';
+import { TaskDetailsModalComponent } from '../../components/task-details-modal/task-details-modal.component';
 
 @Component({
   selector: 'app-project-tasks',
@@ -32,6 +33,7 @@ import { fromEvent } from 'rxjs';
     ReactiveFormsModule,
     BreadCrumbComponent,
     PaginationComponent,
+    TaskDetailsModalComponent,
   ],
   templateUrl: './project-tasks.component.html',
   styleUrl: './project-tasks.component.scss',
@@ -70,6 +72,10 @@ export class ProjectTasksComponent implements OnInit {
 
   // Mobile/tablet detection
   isMobile = signal(window.innerWidth < 870);
+
+  // Task Details Modal
+  isTaskDetailsOpen = signal(false);
+  selectedTaskId = signal<string | null>(null);
 
   statusColumns: {
     status: TaskStatus;
@@ -310,5 +316,15 @@ export class ProjectTasksComponent implements OnInit {
 
   onAddTaskList(): void {
     this.router.navigate(['/project', this.projectId, 'tasks', 'new']);
+  }
+
+  openTaskDetails(taskId: string): void {
+    this.selectedTaskId.set(taskId);
+    this.isTaskDetailsOpen.set(true);
+  }
+
+  closeTaskDetails(): void {
+    this.isTaskDetailsOpen.set(false);
+    this.selectedTaskId.set(null);
   }
 }

@@ -96,7 +96,8 @@
               <div class="flex flex-col gap-3 flex-1">
                 @for (task of column.tasks; track task.id) {
                   <div
-                    class="bg-white flex flex-col gap-4 rounded-lg p-4 shadow-sm border border-light-grey/10"
+                    (click)="openTaskDetails(task.id)"
+                    class="bg-white flex flex-col gap-4 rounded-lg p-4 shadow-sm border border-light-grey/10 cursor-pointer hover:bg-surface-low transition-colors"
                   >
                     <h4 class="font-medium text-sm mb-2">{{ task.title }}</h4>
 
@@ -165,7 +166,8 @@
           <div class="flex flex-col gap-3">
             @for (task of listTasks(); track task.id) {
               <div
-                class="bg-white rounded-lg shadow-sm border border-light-grey/10 p-4"
+                (click)="openTaskDetails(task.id)"
+                class="bg-white rounded-lg shadow-sm border border-light-grey/10 p-4 cursor-pointer hover:bg-surface-low transition-colors"
               >
                 <div class="flex flex-col gap-3">
                   <!-- Task ID and Status -->
@@ -288,7 +290,10 @@
               </thead>
               <tbody class="w-full">
                 @for (task of listTasks(); track task.id) {
-                  <tr class="border-t border-light-grey/10">
+                  <tr
+                    (click)="openTaskDetails(task.id)"
+                    class="border-t border-light-grey/10 cursor-pointer hover:bg-surface-low transition-colors"
+                  >
                     <td class="py-4.5 px-6 text-xs text-main">
                       {{ task.task_id }}
                     </td>
@@ -352,4 +357,12 @@
       </div>
     }
   }
+
+  <!-- Task Details Modal -->
+  <app-task-details-modal
+    [isOpen]="isTaskDetailsOpen()"
+    [projectId]="projectId"
+    [taskId]="selectedTaskId()"
+    (closed)="closeTaskDetails()"
+  />
 </section>
