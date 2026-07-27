@@ -17,6 +17,7 @@ import { TasksService } from '../../services/tasks.service';
 import { BreadCrumbComponent } from '../../../../../shared/components/bread-crumb/bread-crumb.component';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { fromEvent } from 'rxjs';
 
 @Component({
   selector: 'app-project-tasks',
@@ -47,7 +48,9 @@ export class ProjectTasksComponent implements OnInit {
   project = signal<Project | null>(null);
 
   searchControl = new FormControl<string>('', { nonNullable: true });
-  viewControl = new FormControl<'board' | 'list'>('board', { nonNullable: true });
+  viewControl = new FormControl<'board' | 'list'>('board', {
+    nonNullable: true,
+  });
 
   currentView = signal<'board' | 'list'>('board');
   viewOptions: SelectOption[] = [
@@ -64,6 +67,9 @@ export class ProjectTasksComponent implements OnInit {
   currentPage = 1;
   totalPages = 1;
   totalCount = 1;
+
+  // Mobile/tablet detection
+  isMobile = signal(window.innerWidth < 870);
 
   statusColumns: {
     status: TaskStatus;
@@ -135,7 +141,10 @@ export class ProjectTasksComponent implements OnInit {
 
   ngOnInit(): void {
     this.projectId = this.route.snapshot.paramMap.get('projectId');
-    const view = this.route.snapshot.queryParamMap.get('view') as 'board' | 'list' | null;
+    const view = this.route.snapshot.queryParamMap.get('view') as
+      | 'board'
+      | 'list'
+      | null;
 
     if (view) {
       this.currentView.set(view);
@@ -147,6 +156,13 @@ export class ProjectTasksComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((newView) => {
         this.onViewChange(newView);
+      });
+
+    // Handle window resize for mobile detection
+    fromEvent(window, 'resize')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.isMobile.set(window.innerWidth < 870);
       });
 
     if (this.projectId) {
@@ -262,14 +278,14 @@ export class ProjectTasksComponent implements OnInit {
 
   getStatusColor(status: string): string {
     const statusColors: { [key: string]: string } = {
-      'TO_DO': 'bg-blue-50 text-blue-700',
-      'IN_PROGRESS': 'bg-yellow-50 text-yellow-700',
-      'BLOCKED': 'bg-red-50 text-red-700',
-      'IN_REVIEW': 'bg-purple-50 text-purple-700',
-      'READY_FOR_QA': 'bg-orange-50 text-orange-700',
-      'REOPENED': 'bg-pink-50 text-pink-700',
-      'READY_FOR_PRODUCTION': 'bg-cyan-50 text-cyan-700',
-      'DONE': 'bg-green-50 text-green-700',
+      TO_DO: 'bg-blue-50 text-blue-700',
+      IN_PROGRESS: 'bg-yellow-50 text-yellow-700',
+      BLOCKED: 'bg-red-50 text-red-700',
+      IN_REVIEW: 'bg-purple-50 text-purple-700',
+      READY_FOR_QA: 'bg-orange-50 text-orange-700',
+      REOPENED: 'bg-pink-50 text-pink-700',
+      READY_FOR_PRODUCTION: 'bg-cyan-50 text-cyan-700',
+      DONE: 'bg-green-50 text-green-700',
     };
     return statusColors[status] || 'bg-gray-50 text-gray-700';
   }
