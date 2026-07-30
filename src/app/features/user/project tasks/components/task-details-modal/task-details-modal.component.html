@@ -1,11 +1,11 @@
 <app-modal
   [isOpen]="isOpen()"
   (closed)="close()"
-  width="max-w-[896px]"
-  height="h-[870px]"
+  width="w-full max-w-[896px]"
+  height="h-[90vh]"
 >
-  <div class="flex items-center rounded-lg overflow-hidden">
-    <div class="bg-white flex flex-col w-full h-[870px]">
+  <div class="flex h-full rounded-lg">
+    <div class="bg-white flex flex-col w-full h-full">
       <div
         class="flex flex-col py-6 px-8 gap-2 border-b border-container-valid pb-6"
       >
@@ -36,9 +36,11 @@
       </div>
 
       <!-- Task Details -->
-      <div class="flex flex-col p-8 pb-36 gap-2.5">
+      <div class="flex-1 flex flex-col p-6 lg:p-8 gap-2.5">
         <span class="form-label">description</span>
-        <div class="p-3 border border-surface-high rounded-xl min-h-118">
+        <div
+          class="p-3 border border-surface-high rounded-xl min-h-[clamp(16rem,35vh,30rem)]"
+        >
           <p class="whitespace-pre-wrap text-sm text-dark-grey">
             {{ task()?.description || 'No description provided' }}
           </p>
@@ -46,7 +48,7 @@
       </div>
 
       <div
-        class="flex items-center justify-between h-full py-4 px-8 bg-surface-low"
+        class="flex items-center justify-between py-4 px-6 lg:px-8 bg-surface-low"
       >
         <button class="py-1.5 px-3 flex items-center gap-2">
           <span class="icon icon-link size-3.5"></span>
@@ -64,7 +66,7 @@
     </div>
 
     <div
-      class="flex flex-col p-8.25 gap-6 bg-surface-low w-[320px] h-[870px] border-l border-container-valid"
+      class="flex h-full w-[320px] flex-col border-l border-container-valid bg-surface-low p-5 md:p-6 lg:p-8 gap-6"
     >
       @if (loading()) {
         <!-- Loading State -->
@@ -82,7 +84,7 @@
           <div class="text-extra-grey text-sm">Task not found</div>
         </div>
       } @else {
-        <div class="flex flex-col gap-10">
+        <div class="flex flex-col gap-6 lg:gap-10">
           <!-- Status -->
           <div class="flex flex-col gap-2">
             <span

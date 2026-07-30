@@ -1,11 +1,6 @@
-<app-modal
-  [isOpen]="isOpen()"
-  (closed)="close()"
-  width="max-w-[672px]"
-  height="max-h-[921px]"
->
-  <div class="p-8">
-    <div class="flex flex-col gap-4 border-b border-light-grey/15 pb-8">
+<app-modal [isOpen]="isOpen()" (closed)="close()" width="w-full max-w-[672px]">
+  <div class="flex h-full flex-col">
+    <div class="flex flex-col gap-4 border-b border-light-grey/15 p-8">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="icon icon-epicDetails w-5 h-3.5 text-main"></span>
@@ -30,7 +25,7 @@
       />
     </div>
 
-    <div class="pt-8 flex flex-col gap-8">
+    <div class="flex-1 overflow-y-auto p-8 flex flex-col gap-8">
       <div class="p-3 border border-surface-high rounded-xl min-h-37.5">
         @if (!isEditingDescription()) {
           <p
@@ -104,7 +99,7 @@
             <span class="icon icon-clender size-3"></span>
 
             <p>
-              {{ epic()?.created_at | date: 'MMM d, y' }}
+              {{ epic()?.created_at | date: 'MMM dd, yyyy' }}
             </p>
           </div>
         </div>
@@ -165,7 +160,9 @@
           </div>
         } @else {
           <!-- Tasks List -->
-          <div class="flex flex-col rounded-lg border border-light-grey/15">
+          <div
+            class="flex flex-col rounded-lg border border-light-grey/15 max-h-[280px] overflow-y-auto"
+          >
             @for (task of tasks(); track task.id) {
               <div
                 (click)="openTaskDetails(task.id)"
