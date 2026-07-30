@@ -46,7 +46,9 @@
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
         <div class="flex flex-col gap-2">
-          <span>created by</span>
+          <span class="text-[10px] font-bold uppercase text-b-nav/40"
+            >created by</span
+          >
           <div class="flex items-center gap-2">
             <div
               class="size-7 text-[10px] rounded-xl bg-main flex items-center justify-center font-bold text-white"
@@ -57,7 +59,9 @@
           </div>
         </div>
         <div class="flex flex-col gap-2">
-          <span>Assignee</span>
+          <span class="text-[10px] font-bold uppercase text-b-nav/40"
+            >Assignee</span
+          >
 
           @if (!isEditingAssignee()) {
             <div
@@ -79,23 +83,29 @@
               [control]="assigneeControl"
               [options]="membersOptions"
               placeholder="Select assignee"
-              inputClass="bg-white border border-surface-high rounded-lg shadow-none py-2 px-3"
+              inputClass="bg-white border border-surface-high rounded-lg shadow-none p-2"
             />
           }
         </div>
         <div class="flex flex-col gap-2">
-          <span>Deadline</span>
+          <span class="text-[10px] font-bold uppercase text-b-nav/40"
+            >Deadline</span
+          >
           <app-date-input
             [control]="deadlineControl"
             [showErrors]="false"
+            calendarIcon="icon-clender"
+            iconPosition="left"
+            arrowIcon="icon-Vector"
+            arrowIconPosition="right"
             inputClass="bg-white border border-surface-high rounded-lg px-3 py-2 shadow-none w-full"
           />
         </div>
         <div class="flex flex-col gap-2">
-          <span>Created At</span>
-          <div
-            class="flex items-center gap-2 p-2 border border-surface-high rounded-lg"
+          <span class="text-[10px] font-bold uppercase text-b-nav/40"
+            >Created At</span
           >
+          <div class="flex items-center gap-2">
             <span class="icon icon-clender size-3"></span>
 
             <p>
@@ -106,13 +116,13 @@
       </div>
       <div class="flex flex-col gap-6">
         <div class="flex items-center justify-between">
-          <span>Tasks</span>
+          <span class="text-b-nav font-semibold text-lg">Tasks</span>
           <button
             (click)="onCreateTask()"
-            class="flex items-center gap-1 text-main cursor-pointer"
+            class="flex items-center gap-1 text-sm font-semibold text-main cursor-pointer"
           >
-            <span class="icon icon-pluse size-4"></span>
-            <span>Add Tasks</span>
+            <span class="icon icon-pluse size-2.75"></span>
+            <span>Add Task</span>
           </button>
         </div>
 
