@@ -1,5 +1,20 @@
 <div class="relative">
   <input
+    type="text"
+    readonly
+    [value]="control().value | date: displayFormat()"
+    (click)="openPicker()"
+    [class]="
+      inputClass() ||
+      'bg-surface-high mt-1 block w-full rounded-sm py-3.5 shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md'
+    "
+    [class.pl-10]="iconPosition() === 'left'"
+    [class.pr-10]="iconPosition() === 'right'"
+    [class.pr-16]="arrowIcon() && iconPosition() === 'right'"
+  />
+
+  <input
+    #nativeDate
     type="date"
     [id]="id()"
     [name]="name()"
@@ -8,11 +23,25 @@
     [formControl]="control()"
     [min]="min()"
     [max]="max()"
-    [class]="
-      inputClass() ||
-      'bg-surface-high mt-1 block w-full rounded-sm pl-4 pr-4 py-3.5 shadow-sm focus:outline-none focus:shadow-main/44 focus:shadow-md'
-    "
+    class="absolute inset-0 opacity-0 pointer-events-none"
   />
+
+  @if (iconPosition() === 'left') {
+    <span
+      class="icon absolute left-3 top-1/2 -translate-y-1/2"
+      [class]="calendarIcon()"
+    ></span>
+  } @else {
+    <div
+      class="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2"
+    >
+      <span class="icon" [class]="calendarIcon()"></span>
+
+      @if (arrowIcon()) {
+        <span class="icon" [class]="arrowIcon()"></span>
+      }
+    </div>
+  }
 </div>
 
 @if (showErrors()) {
