@@ -30,6 +30,7 @@ export class DateInputComponent {
   calendarIcon = input('icon-clender');
   arrowIcon = input('');
   iconPosition = input<'left' | 'right'>('right');
+  arrowIconPosition = input<'left' | 'right'>('right');
 
   displayFormat = input('MMM d, y');
 
