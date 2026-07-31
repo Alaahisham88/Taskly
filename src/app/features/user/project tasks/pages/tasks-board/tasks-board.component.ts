@@ -14,11 +14,12 @@ import { ToastService } from '../../../../../shared/services/toast.service';
 import { Task, TaskStatus } from '../../models/Task';
 import { TasksService } from '../../services/tasks.service';
 import { TaskDetailsModalComponent } from '../../components/task-details-modal/task-details-modal.component';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-tasks-board',
   standalone: true,
-  imports: [DatePipe, NgClass, TaskDetailsModalComponent],
+  imports: [DatePipe, NgClass, TaskDetailsModalComponent, DragDropModule],
   templateUrl: './tasks-board.component.html',
   styleUrl: './tasks-board.component.scss',
 })
