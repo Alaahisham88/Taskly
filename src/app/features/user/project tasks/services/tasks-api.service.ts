@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment.development';
-import { CreateTaskRequest, Task } from '../models/Task';
+import { CreateTaskRequest, Task, TaskStatus } from '../models/Task';
 
 @Injectable({
   providedIn: 'root',
@@ -31,14 +31,14 @@ export class TasksApiService {
     offset?: number,
   ): Observable<HttpResponse<Task[]>> {
     let url = `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}&status=eq.${status}`;
-    
+
     if (limit !== undefined) {
       url += `&limit=${limit}`;
     }
     if (offset !== undefined) {
       url += `&offset=${offset}`;
     }
-    
+
     return this.http.get<Task[]>(url, {
       observe: 'response',
       headers: new HttpHeaders({
@@ -53,14 +53,14 @@ export class TasksApiService {
     offset?: number,
   ): Observable<HttpResponse<Task[]>> {
     let url = `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}`;
-    
+
     if (limit !== undefined) {
       url += `&limit=${limit}`;
     }
     if (offset !== undefined) {
       url += `&offset=${offset}`;
     }
-    
+
     return this.http.get<Task[]>(url, {
       observe: 'response',
       headers: new HttpHeaders({
@@ -72,6 +72,13 @@ export class TasksApiService {
   getTaskById(projectId: string, taskId: string): Observable<Task[]> {
     return this.http.get<Task[]>(
       `${environment.apiUrl}/rest/v1/project_tasks?project_id=eq.${projectId}&id=eq.${taskId}`,
+    );
+  }
+
+  updateTaskStatus(taskId: string, status: TaskStatus): Observable<void> {
+    return this.http.patch<void>(
+      `${environment.apiUrl}/rest/v1/tasks?id=eq.${taskId}`,
+      { status },
     );
   }
 }

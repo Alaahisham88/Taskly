@@ -422,6 +422,18 @@ export class TasksBoardComponent implements OnInit, OnDestroy {
       event.previousIndex,
       event.currentIndex,
     );
+
+    const movedTask = event.container.data[event.currentIndex];
+    const newStatus = event.container.id as TaskStatus;
+
+    this.tasksService.updateTaskStatus(movedTask.id, newStatus).subscribe({
+      next: () => {
+        movedTask.status = newStatus;
+      },
+      error: () => {
+        this.toastService.error('Failed to update task status');
+      },
+    });
   }
 
   ngOnDestroy(): void {
