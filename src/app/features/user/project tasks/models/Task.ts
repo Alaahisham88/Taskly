@@ -30,7 +30,7 @@ export interface Task {
   task_id: string;
   epic: Epic;
   created_by: CreatedBy;
-  assignee: Assignee;
+  assignee?: Assignee;
 }
 
 export interface Epic {

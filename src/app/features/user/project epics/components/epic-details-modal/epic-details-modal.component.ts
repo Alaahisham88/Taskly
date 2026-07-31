@@ -272,7 +272,7 @@ export class EpicDetailsModalComponent {
                   email: epic.assignee?.email ?? '',
                   department: epic.assignee?.department ?? '',
                 }
-              : (undefined as any),
+              : null,
           });
 
           this.isEditingAssignee.set(false);
