@@ -49,21 +49,24 @@
               Retry
             </button>
           </div>
-        } @else if (column.tasks.length === 0) {
-          <!-- Empty State -->
-          <div class="flex items-center justify-center flex-1">
-            <div class="text-extra-grey text-sm">No tasks</div>
-          </div>
-        } @else {
-          <!-- Tasks List -->
-          <div
-            class="flex flex-col gap-3 flex-1"
-            cdkDropList
-            [id]="column.status"
-            [cdkDropListData]="column.tasks"
-            [cdkDropListConnectedTo]="connectedDropLists"
-            (cdkDropListDropped)="drop($event)"
-          >
+        }
+        <div
+          class="flex flex-col gap-3 flex-1 min-h-80"
+          cdkDropList
+          [id]="column.status"
+          [cdkDropListData]="column.tasks"
+          [cdkDropListConnectedTo]="connectedDropLists"
+          (cdkDropListDropped)="drop($event)"
+        >
+          @if (column.tasks.length === 0) {
+            <!-- Empty State -->
+
+            <div class="flex items-center justify-center flex-1">
+              <div class="text-extra-grey text-sm">No tasks</div>
+            </div>
+          } @else {
+            <!-- Tasks List -->
+
             @for (task of column.tasks; track task.id) {
               <div
                 cdkDrag
@@ -86,6 +89,7 @@
                     @if (isTaskDelayed(task.due_date)) {
                       <div class="flex items-center gap-2 text-red-500">
                         <span class="icon icon-warning size-3"></span>
+
                         <span class="text-[10px] uppercase font-bold"
                           >Delayed</span
                         >
@@ -93,6 +97,7 @@
                     } @else {
                       <div class="flex items-center gap-2 text-light-blue">
                         <span class="icon icon-clender size-2.5"></span>
+
                         <span class="text-[10px] uppercase font-bold">
                           {{ task.due_date | date: 'MMM dd' }}
                         </span>
@@ -112,6 +117,7 @@
             }
 
             <!-- Loading More Indicator -->
+
             @if (column.isLoadingMore) {
               <div class="flex items-center justify-center py-4">
                 <div class="text-extra-grey text-sm">Loading more...</div>
@@ -119,6 +125,7 @@
             }
 
             <!-- Infinite Scroll Trigger -->
+
             @if (column.currentPage < column.totalPages) {
               @if (column.status === 'TO_DO') {
                 <div #toDoTrigger class="h-1"></div>
@@ -138,8 +145,8 @@
                 <div #doneTrigger class="h-1"></div>
               }
             }
-          </div>
-        }
+          }
+        </div>
       </div>
     </div>
   }
