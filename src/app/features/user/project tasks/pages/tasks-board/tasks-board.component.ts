@@ -416,14 +416,20 @@ export class TasksBoardComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const previousContainer = event.previousContainer.data;
+    const currentContainer = event.container.data;
+
+    const previousIndex = event.previousIndex;
+    const currentIndex = event.currentIndex;
+
     transferArrayItem(
-      event.previousContainer.data,
-      event.container.data,
-      event.previousIndex,
-      event.currentIndex,
+      previousContainer,
+      currentContainer,
+      previousIndex,
+      currentIndex,
     );
 
-    const movedTask = event.container.data[event.currentIndex];
+    const movedTask = event.container.data[currentIndex];
     const newStatus = event.container.id as TaskStatus;
 
     this.tasksService.updateTaskStatus(movedTask.id, newStatus).subscribe({
@@ -431,6 +437,13 @@ export class TasksBoardComponent implements OnInit, OnDestroy {
         movedTask.status = newStatus;
       },
       error: () => {
+        transferArrayItem(
+          currentContainer,
+          previousContainer,
+          currentIndex,
+          previousIndex,
+        );
+
         this.toastService.error('Failed to update task status');
       },
     });
