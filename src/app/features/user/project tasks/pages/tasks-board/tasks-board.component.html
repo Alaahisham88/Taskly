@@ -61,6 +61,7 @@
             cdkDropList
             [id]="column.status"
             [cdkDropListData]="column.tasks"
+            [cdkDropListConnectedTo]="connectedDropLists"
           >
             @for (task of column.tasks; track task.id) {
               <div
