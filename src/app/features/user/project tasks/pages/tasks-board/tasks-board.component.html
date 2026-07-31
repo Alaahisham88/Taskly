@@ -1,0 +1,146 @@
+<div class="flex items-start h-full gap-6 overflow-x-scroll">
+  @for (column of statusColumns; track column.status) {
+    <div class="flex flex-col gap-4 min-w-2xs h-full">
+      <!-- Column Header -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div
+            class="size-2 rounded-xl"
+            [ngClass]="getStatusIndicatorColor(column.status)"
+          ></div>
+          <h3 class="font-bold text-xs text-grey">{{ column.label }}</h3>
+          <span
+            class="flex items-center justify-center py-0.5 px-1.5 text-[10px] rounded-xs bg-surface-high transition-colors"
+            >{{ column.tasks.length }}</span
+          >
+        </div>
+        <button
+          (click)="onAddTask(column.status)"
+          class="flex items-center justify-center size-6 rounded-lg hover:bg-surface-high"
+        >
+          <span class="icon icon-pluse size-3 text-light-blue"></span>
+        </button>
+      </div>
+
+      <button
+        (click)="onAddTask(column.status)"
+        class="flex items-center justify-center gap-2 border-2 border-dashed border-light-grey/30 py-4 rounded-lg"
+      >
+        <span class="icon icon-circlePluse size-3.5 text-light-blue"></span>
+
+        <span class="uppercase font-bold text-label-grey/60 text-xs"
+          >Add New Task</span
+        >
+      </button>
+      <div>
+        <!-- Loading State -->
+        @if (column.loading) {
+          <div class="flex items-center justify-center flex-1">
+            <div class="text-extra-grey text-sm">Loading...</div>
+          </div>
+        } @else if (column.error) {
+          <!-- Error State -->
+          <div class="flex flex-col items-center justify-center flex-1 gap-2">
+            <div class="text-error text-sm">Failed to load</div>
+            <button
+              (click)="onRetryLoad(column.status)"
+              class="text-main text-sm hover:underline"
+            >
+              Retry
+            </button>
+          </div>
+        } @else if (column.tasks.length === 0) {
+          <!-- Empty State -->
+          <div class="flex items-center justify-center flex-1">
+            <div class="text-extra-grey text-sm">No tasks</div>
+          </div>
+        } @else {
+          <!-- Tasks List -->
+          <div class="flex flex-col gap-3 flex-1">
+            @for (task of column.tasks; track task.id) {
+              <div
+                (click)="openTaskDetails(task.id)"
+                class="flex flex-col gap-4 rounded-lg p-4 shadow-sm border border-light-grey/10 cursor-pointer hover:bg-surface-low transition-colors"
+                [class.bg-white]="!isTaskDelayed(task.due_date)"
+                [class.bg-red-50]="isTaskDelayed(task.due_date)"
+                [class.border-l-4]="
+                  task.status === 'IN_PROGRESS' && !isTaskDelayed(task.due_date)
+                "
+                [class.border-red-300]="isTaskDelayed(task.due_date)"
+                [class.border-l-main]="
+                  task.status === 'IN_PROGRESS' && !isTaskDelayed(task.due_date)
+                "
+              >
+                <h4 class="font-medium text-sm mb-2">{{ task.title }}</h4>
+
+                <div class="flex items-center justify-between">
+                  @if (task.due_date) {
+                    @if (isTaskDelayed(task.due_date)) {
+                      <div class="flex items-center gap-2 text-red-500">
+                        <span class="icon icon-warning size-3"></span>
+                        <span class="text-[10px] uppercase font-bold"
+                          >Delayed</span
+                        >
+                      </div>
+                    } @else {
+                      <div class="flex items-center gap-2 text-light-blue">
+                        <span class="icon icon-clender size-2.5"></span>
+                        <span class="text-[10px] uppercase font-bold">
+                          {{ task.due_date | date: 'MMM dd' }}
+                        </span>
+                      </div>
+                    }
+                  }
+
+                  @if (task.assignee) {
+                    <div
+                      class="bg-main flex size-5 items-center justify-center rounded-xl text-[8px] font-bold text-white"
+                    >
+                      {{ getInitials(task.assignee.name) }}
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Loading More Indicator -->
+            @if (column.isLoadingMore) {
+              <div class="flex items-center justify-center py-4">
+                <div class="text-extra-grey text-sm">Loading more...</div>
+              </div>
+            }
+
+            <!-- Infinite Scroll Trigger -->
+            @if (column.currentPage < column.totalPages) {
+              @if (column.status === 'TO_DO') {
+                <div #toDoTrigger class="h-1"></div>
+              } @else if (column.status === 'IN_PROGRESS') {
+                <div #inProgressTrigger class="h-1"></div>
+              } @else if (column.status === 'BLOCKED') {
+                <div #blockedTrigger class="h-1"></div>
+              } @else if (column.status === 'IN_REVIEW') {
+                <div #inReviewTrigger class="h-1"></div>
+              } @else if (column.status === 'READY_FOR_QA') {
+                <div #readyForQaTrigger class="h-1"></div>
+              } @else if (column.status === 'REOPENED') {
+                <div #reopenedTrigger class="h-1"></div>
+              } @else if (column.status === 'READY_FOR_PRODUCTION') {
+                <div #readyForProductionTrigger class="h-1"></div>
+              } @else if (column.status === 'DONE') {
+                <div #doneTrigger class="h-1"></div>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Task Details Modal -->
+<app-task-details-modal
+  [isOpen]="isTaskDetailsOpen()"
+  [projectId]="projectId"
+  [taskId]="selectedTaskId()"
+  (closed)="closeTaskDetails()"
+/>
