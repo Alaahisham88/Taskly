@@ -18,24 +18,27 @@
       <h3 class="text-xl font-semibold text-dark-grey">
         {{ epic().title }}
       </h3>
+      @if (epic().assignee?.name) {
+        <div class="flex items-center gap-3 mt-5">
+          <!-- Avatar -->
 
-      <div class="flex items-center gap-3 mt-5">
-        <!-- Avatar -->
+          <div
+            class="size-10 rounded-xl bg-mediam-green flex items-center justify-center font-bold text-darker-green"
+          >
+            {{ initials() }}
+          </div>
 
-        <div
-          class="size-10 rounded-xl bg-mediam-green flex items-center justify-center font-bold text-darker-green"
-        >
-          {{ initials() }}
+          <div>
+            <p class="text-label-grey text-xs font-medium">Assignee</p>
+
+            <p class="font-semibold">
+              {{ epic().assignee?.name }}
+            </p>
+          </div>
         </div>
-
-        <div>
-          <p class="text-label-grey text-xs font-medium">Assignee</p>
-
-          <p class="font-semibold">
-            {{ epic().assignee.name }}
-          </p>
-        </div>
-      </div>
+      } @else {
+        <p class="text-label-grey mt-5 text-xs font-medium">UnAssignee</p>
+      }
     </section>
 
     <footer

@@ -13,8 +13,14 @@ export class EpicCardComponent {
   epic = input.required<Epic>();
 
   initials = computed(() => {
+    const name = this.epic().assignee?.name;
+
+    if (!name) {
+      return '';
+    }
+
     return this.epic()
-      .assignee.name.split(' ')
+      .assignee?.name.split(' ')
       .map((part) => part[0])
       .join('')
       .slice(0, 2)
