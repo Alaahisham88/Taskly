@@ -149,6 +149,9 @@ body{
 .icon-error {
   @include icon('/assets/icons/error.svg');
 }
+.icon-warning {
+  @include icon('/assets/icons/warning.svg');
+}
 .icon-resetpass {
   @include icon('/assets/icons/resetpass.svg');
 }
@@ -246,6 +249,14 @@ body{
 }
 .icon-link {
   @include icon('/assets/icons/link.svg');
+
+}
+.icon-board {
+  @include icon('/assets/icons/board.svg');
+
+}
+.icon-list {
+  @include icon('/assets/icons/list.svg');
 
 }
 // -----------------------classes------------------------

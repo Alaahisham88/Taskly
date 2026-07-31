@@ -24,4 +24,6 @@ export class SelectInputComponent {
   control = input.required<any>();
 
   showErrors = input(true);
+  prifixIcon = input(false);
+  view = input<'board' | 'list'>();
 }

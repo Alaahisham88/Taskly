@@ -1,0 +1,232 @@
+<!-- Mobile/Tablet Layout -->
+@if (isMobile()) {
+  <div class="flex flex-col gap-4">
+    <!-- Add Task Button -->
+    <button
+      (click)="onAddTaskList()"
+      class="flex items-center justify-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-3 px-6 rounded-sm cursor-pointer w-full"
+    >
+      <span class="icon icon-pluse size-3"></span>
+      <span>Add Task</span>
+    </button>
+
+    <!-- Loading State -->
+    @if (listLoading()) {
+      <div class="flex items-center justify-center py-12">
+        <div class="text-extra-grey text-sm">Loading...</div>
+      </div>
+    } @else if (listError()) {
+      <!-- Error State -->
+      <div class="flex items-center justify-center py-12">
+        <div class="text-error text-sm">Failed to load tasks</div>
+      </div>
+    } @else if (listTasks().length === 0) {
+      <!-- Empty State -->
+      <app-empty-state
+        title="No tasks in this project yet."
+        description="Start by creating your first task to track your project progress."
+        buttonText="Create First Task"
+        [buttonLink]="['/project', projectId, 'tasks', 'new']"
+      />
+    } @else {
+      <!-- Task Cards -->
+      <div class="flex flex-col gap-3">
+        @for (task of listTasks(); track task.id) {
+          <div
+            (click)="openTaskDetails(task.id)"
+            class="bg-white rounded-lg shadow-sm border border-light-grey/10 p-4 cursor-pointer hover:bg-surface-low transition-colors"
+          >
+            <div class="flex flex-col gap-3">
+              <!-- Task ID and Status -->
+              <div class="flex items-start justify-between">
+                <div>
+                  <span class="text-[11px] text-label-grey/50 font-bold">
+                    {{ task.task_id }}
+                  </span>
+
+                  <!-- Title -->
+                  <h3 class="text-lg font-medium text-dark-grey">
+                    {{ task.title }}
+                  </h3>
+                </div>
+
+                <span
+                  class="px-2 py-0.5 rounded-xs text-[10px] font-bold"
+                  [ngClass]="getStatusColor(task.status)"
+                >
+                  {{ formatStatus(task.status) }}
+                </span>
+              </div>
+
+              <!-- Due Date and Assignee -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  @if (task.assignee) {
+                    <div
+                      class="flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+                      [ngClass]="getAssigneeColor(task.assignee.name)"
+                    >
+                      {{ getInitials(task.assignee.name) }}
+                    </div>
+                  }
+
+                  @if (task.due_date) {
+                    <div class="flex flex-col gap-1">
+                      <span
+                        class="uppercase text-label-grey/70 text-[11px] font-bold"
+                      >
+                        due date
+                      </span>
+                      <span class="text-dark-grey text-xs">{{
+                        task.due_date | date: 'MMM dd, yyyy'
+                      }}</span>
+                    </div>
+                  }
+                </div>
+
+                <button class="text-label-grey hover:text-dark-grey">
+                  <span class="icon icon-threeDots size-4"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+      <!-- Infinite Scroll Trigger for Mobile -->
+      @if (listCurrentPage() < listTotalPages()) {
+        <div #mobileLoadMoreTrigger class="h-1"></div>
+      }
+
+      @if (listLoading()) {
+        <div class="flex items-center justify-center py-4">
+          <div class="text-extra-grey text-sm">Loading more...</div>
+        </div>
+      }
+    }
+  </div>
+} @else {
+  <!-- Desktop Layout -->
+  <div class="flex flex-col gap-6 pb-50">
+    <!-- Add Task Button -->
+    <div class="flex justify-end">
+      <button
+        (click)="onAddTaskList()"
+        class="fixed bottom-10 right-12 w-14 h-14 rounded-xl bg-primary-gradient text-white flex items-center justify-center shadow-md"
+      >
+        <span class="icon icon-pluse size-3"></span>
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    @if (listLoading()) {
+      <div class="flex items-center justify-center py-12">
+        <div class="text-extra-grey text-sm">Loading...</div>
+      </div>
+    } @else if (listError()) {
+      <!-- Error State -->
+      <div class="flex items-center justify-center py-12">
+        <div class="text-error text-sm">Failed to load tasks</div>
+      </div>
+    } @else if (listTasks().length === 0) {
+      <!-- Empty State -->
+      <app-empty-state
+        title="No tasks in this project yet."
+        description="Start by creating your first task to track your project progress."
+        buttonText="Create First Task"
+        [buttonLink]="['/project', projectId, 'tasks', 'new']"
+      />
+    } @else {
+      <!-- Tasks Table -->
+      <div
+        class="bg-white rounded-lg w-full shadow-sm border border-light-grey/10 overflow-hidden"
+      >
+        <table class="w-full">
+          <thead class="bg-light-grey/10">
+            <tr
+              class="text-left text-[11px] font-bold text-label-grey tracking-wide uppercase"
+            >
+              <th class="py-4 px-6 w-26">Task id</th>
+              <th class="py-4 px-6 w-88.5">Title</th>
+              <th class="py-4 px-6 w-34">Status</th>
+              <th class="py-4 px-6 w-32.5">Due Date</th>
+              <th class="py-4 px-6 w-41">Assignee</th>
+              <th class="py-4 px-6">Settings</th>
+            </tr>
+          </thead>
+          <tbody class="w-full">
+            @for (task of listTasks(); track task.id) {
+              <tr
+                (click)="openTaskDetails(task.id)"
+                class="border-t border-light-grey/10 cursor-pointer hover:bg-surface-low transition-colors"
+              >
+                <td class="py-4.5 px-6 text-xs text-main">
+                  {{ task.task_id }}
+                </td>
+                <td class="py-4 px-6 text-sm font-medium text-dark-grey">
+                  {{ task.title }}
+                </td>
+                <td class="py-4 px-6">
+                  <span
+                    class="px-3 py-1 rounded-full text-[11px] font-bold"
+                    [ngClass]="getStatusColor(task.status)"
+                  >
+                    {{ formatStatus(task.status) }}
+                  </span>
+                </td>
+                <td class="py-4 px-6 text-sm text-label-grey">
+                  @if (task.due_date) {
+                    {{ task.due_date | date: 'dd MMM yyyy' }}
+                  } @else {
+                    -
+                  }
+                </td>
+                <td class="py-4 px-6 text-sm text-dark-grey">
+                  @if (task.assignee) {
+                    <div class="flex items-center gap-2">
+                      <div
+                        class="flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+                        [ngClass]="getAssigneeColor(task.assignee.name)"
+                      >
+                        {{ getInitials(task.assignee.name) }}
+                      </div>
+                      <span>{{ task.assignee.name }}</span>
+                    </div>
+                  } @else {
+                    -
+                  }
+                </td>
+                <td class="py-4 px-6 text-sm text-center">
+                  <button class="text-label-grey hover:text-dark-grey">
+                    <span class="icon icon-threeDots size-4"></span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <app-pagination
+          [currentPage]="listCurrentPage()"
+          [totalPages]="listTotalPages()"
+          [totalCount]="listTotalCount()"
+          [currentItems]="listTasks().length"
+          [itemLabel]="'tasks'"
+          [showInfo]="true"
+          [containerClass]="'flex items-center px-6 py-4 justify-between'"
+          [buttonSize]="'sm'"
+          [style]="'simple'"
+          (pageChange)="loadListTasksPage($event)"
+        >
+        </app-pagination>
+      </div>
+    }
+  </div>
+}
+
+<!-- Task Details Modal -->
+<app-task-details-modal
+  [isOpen]="isTaskDetailsOpen()"
+  [projectId]="projectId"
+  [taskId]="selectedTaskId()"
+  (closed)="closeTaskDetails()"
+/>
