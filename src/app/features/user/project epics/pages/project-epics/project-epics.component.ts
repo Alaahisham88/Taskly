@@ -26,6 +26,7 @@ import { EpicDetailsModalComponent } from '../../components/epic-details-modal/e
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { SkeletonLoadingComponent } from '../../../../../shared/components/skeleton-loading/skeleton-loading.component';
 import { ToastService } from '../../../../../shared/services/toast.service';
+import { UserService } from '../../../projects/services/user.service';
 
 @Component({
   selector: 'app-project-ebics',
@@ -51,12 +52,14 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngZone = inject(NgZone);
   private readonly toastService = inject(ToastService);
+  private readonly userService = inject(UserService);
 
   epics = signal<Epic[]>([]);
   loading = signal(true);
   isLoadingMore = signal(false);
   error = signal<string | null>(null);
   currentProjectId = signal<string | null>(null);
+  projectName = signal('');
   isEpicDetailsOpen = signal(false);
   selectedEpicId = signal<string | null>(null);
   selectedEpic = signal<Epic | null>(null);
@@ -108,19 +111,19 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
 
   isMobile = signal(window.innerWidth < 768);
   private wasMobile = window.innerWidth < 768;
-  headerBreadcrumbs = [
+  headerBreadcrumbs = computed(() => [
     {
       label: 'Projects',
       link: '/project',
     },
     {
-      label: 'Project name',
-      link: `/project/${this.currentProjectId}`,
+      label: this.projectName() || 'Project',
+      link: `/project/${this.currentProjectId()}`,
     },
     {
       label: 'Epics',
     },
-  ];
+  ]);
 
   ngOnInit(): void {
     this.route.paramMap
@@ -131,6 +134,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
         if (!projectId) return;
 
         this.currentProjectId.set(projectId);
+        this.loadProjectName(projectId);
         // Reset to page 1 when project changes
         this.currentPage.set(1);
         this.loadEpics(projectId);
@@ -154,6 +158,20 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
 
     // Handle window resize to reset pagination when switching between mobile/desktop
     window.addEventListener('resize', this.handleResize);
+  }
+
+  loadProjectName(projectId: string): void {
+    this.userService
+      .getProjectById(projectId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (projects) => {
+          this.projectName.set(projects[0]?.name ?? 'Project');
+        },
+        error: () => {
+          this.projectName.set('Project');
+        },
+      });
   }
 
   loadEpics(projectId: string, forceReplace: boolean = false): void {
