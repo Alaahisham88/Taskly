@@ -1,4 +1,10 @@
 <div class="relative">
+  @if (prifixIcon()) {
+    <span
+      [class]="view() === 'board' ? 'icon-board' : 'icon-list'"
+      class="icon size-4 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+    ></span>
+  }
   <select
     [formControl]="control()"
     class="appearance-none block w-full focus:outline-none"
