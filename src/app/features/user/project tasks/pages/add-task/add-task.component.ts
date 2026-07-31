@@ -1,5 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   SelectOption,
@@ -43,6 +48,9 @@ export class AddTaskComponent implements OnInit {
   submitting = false;
 
   error: string | null = null;
+
+  searchControl = new FormControl<string>('', { nonNullable: true });
+
   today = new Date().toISOString().split('T')[0];
   membersOptions: SelectOption[] = [];
   statusOptions: SelectOption[] = [
@@ -148,25 +156,32 @@ export class AddTaskComponent implements OnInit {
   }
 
   loadEpics(): void {
-    this.epicsService.getProjectEpics(this.projectId!, 100, 0).subscribe({
-      next: (response) => {
-        const epics = response.body ?? [];
-        this.epicOptions = epics.map((epic) => {
-          const truncatedTitle =
-            epic.title.length > 100
-              ? epic.title.substring(0, 100) + '...'
-              : epic.title;
-          return {
-            label: `${epic.epic_id} ${truncatedTitle}`,
-            value: epic.id,
-          };
-        });
-      },
-      error: (err) => {
-        console.error('Failed to load epics:', err);
-        this.toastService.error('Failed to load epics');
-      },
-    });
+    this.epicsService
+      .getProjectEpics({
+        projectId: this.projectId!,
+        limit: 100,
+        offset: 0,
+        searchTerm: this.searchControl.value,
+      })
+      .subscribe({
+        next: (response) => {
+          const epics = response.body ?? [];
+          this.epicOptions = epics.map((epic) => {
+            const truncatedTitle =
+              epic.title.length > 100
+                ? epic.title.substring(0, 100) + '...'
+                : epic.title;
+            return {
+              label: `${epic.epic_id} ${truncatedTitle}`,
+              value: epic.id,
+            };
+          });
+        },
+        error: (err) => {
+          console.error('Failed to load epics:', err);
+          this.toastService.error('Failed to load epics');
+        },
+      });
   }
 
   onSubmit(): void {
