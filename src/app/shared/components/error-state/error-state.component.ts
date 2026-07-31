@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-error-state',
@@ -8,6 +8,11 @@ import { Component, output } from '@angular/core';
   styleUrl: './error-state.component.scss',
 })
 export class ErrorStateComponent {
+  title = input('Something went wrong');
+
+  description = input(
+    "We're having trouble retrieving your projects right now. Please try again in a moment.",
+  );
   retry = output<void>();
 
   onRetry() {

@@ -1,6 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { EpicsApiService } from './epics-api.service';
-import { CreateEpicRequest, Epic, UpdateEpicRequest } from '../../models/Epic';
+import {
+  CreateEpicRequest,
+  Epic,
+  ProjectEpicsQuery,
+  UpdateEpicRequest,
+} from '../../models/Epic';
 import { map, Observable } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
 
@@ -14,12 +19,8 @@ export class EpicsService {
     return this.epicapiService.createEpic(epic);
   }
 
-  getProjectEpics(
-    projectId: string,
-    limit: number,
-    offset: number,
-  ): Observable<HttpResponse<Epic[]>> {
-    return this.epicapiService.getProjectEpics(projectId, limit, offset);
+  getProjectEpics(query: ProjectEpicsQuery): Observable<HttpResponse<Epic[]>> {
+    return this.epicapiService.getProjectEpics(query);
   }
 
   getEpicById(projectId: string, epicId: string): Observable<Epic | null> {

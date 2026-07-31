@@ -18,9 +18,13 @@
   <div class="text-center flex flex-col gap-2">
     <h2 class="text-xl text-dark-grey font-semibold">Something went wrong</h2>
     <p class="max-w-md text-label-grey">
-      We're having trouble retrieving your <br />
-      projects right now. Please try <br />
-      again in a moment.
+      @if (description()) {
+        {{ description() }}
+      } @else {
+        We're having trouble retrieving your <br />
+        projects right now. Please try <br />
+        again in a moment.
+      }
     </p>
   </div>
   <button

@@ -6,6 +6,7 @@ import {
   inject,
   OnDestroy,
   OnInit,
+  NgZone,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -22,6 +23,9 @@ import { EpicsService } from '../../services/epics.service';
 import { EpicCardComponent } from '../../components/epic-card/epic-card.component';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { EpicDetailsModalComponent } from '../../components/epic-details-modal/epic-details-modal.component';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { SkeletonLoadingComponent } from '../../../../../shared/components/skeleton-loading/skeleton-loading.component';
+import { ToastService } from '../../../../../shared/services/toast.service';
 
 @Component({
   selector: 'app-project-ebics',
@@ -36,14 +40,17 @@ import { EpicDetailsModalComponent } from '../../components/epic-details-modal/e
     RouterLink,
     ModalComponent,
     EpicDetailsModalComponent,
+    SkeletonLoadingComponent,
   ],
-  templateUrl: './project-ebics.component.html',
-  styleUrl: './project-ebics.component.scss',
+  templateUrl: './project-epics.component.html',
+  styleUrl: './project-epics.component.scss',
 })
 export class ProjectEbicsComponent implements OnInit, OnDestroy {
   private readonly epicService = inject(EpicsService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly ngZone = inject(NgZone);
+  private readonly toastService = inject(ToastService);
 
   epics = signal<Epic[]>([]);
   loading = signal(true);
@@ -53,12 +60,15 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
   isEpicDetailsOpen = signal(false);
   selectedEpicId = signal<string | null>(null);
   selectedEpic = signal<Epic | null>(null);
+  searchTerm = signal('');
 
   // Pagination state
   currentPage = signal(1);
   pageSize = signal(5);
   totalCount = signal(0);
   totalPages = signal(0);
+
+  skeletonCards = Array(6);
 
   searchControl = new FormControl<string>('', { nonNullable: true });
 
@@ -88,7 +98,16 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
     this.observer.observe(element.nativeElement);
   }
 
-  isMobile = computed(() => window.innerWidth < 768);
+  // Re-setup observer when isMobile changes
+  private setupObserver(): void {
+    if (!this.isMobile()) {
+      this.observer?.disconnect();
+      return;
+    }
+  }
+
+  isMobile = signal(window.innerWidth < 768);
+  private wasMobile = window.innerWidth < 768;
   headerBreadcrumbs = [
     {
       label: 'Projects',
@@ -96,7 +115,7 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
     },
     {
       label: 'Project name',
-      link: 'project/:projectId',
+      link: `/project/${this.currentProjectId}`,
     },
     {
       label: 'Epics',
@@ -115,10 +134,29 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
         // Reset to page 1 when project changes
         this.currentPage.set(1);
         this.loadEpics(projectId);
+        this.searchControl.valueChanges
+          .pipe(
+            debounceTime(500),
+            distinctUntilChanged(),
+            takeUntilDestroyed(this.destroyRef),
+          )
+          .subscribe((value) => {
+            const searchTerm = value.trim();
+            const projectId = this.currentProjectId();
+
+            if (!projectId) return;
+
+            this.searchTerm.set(searchTerm);
+            this.currentPage.set(1);
+            this.loadEpics(projectId);
+          });
       });
+
+    // Handle window resize to reset pagination when switching between mobile/desktop
+    window.addEventListener('resize', this.handleResize);
   }
 
-  loadEpics(projectId: string): void {
+  loadEpics(projectId: string, forceReplace: boolean = false): void {
     if (!this.isLoadingMore()) {
       this.loading.set(true);
     }
@@ -127,32 +165,53 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
     const limit = this.pageSize();
     const offset = (this.currentPage() - 1) * limit;
 
-    this.epicService.getProjectEpics(projectId, limit, offset).subscribe({
-      next: (response) => {
-        const newEpics = response.body ?? [];
+    this.epicService
+      .getProjectEpics({
+        projectId,
+        limit,
+        offset,
+        searchTerm: this.searchTerm(),
+      })
+      .subscribe({
+        next: (response) => {
+          const newEpics = response.body ?? [];
 
-        if (this.isMobile() && this.currentPage() > 1) {
-          this.epics.update((epics) => [...epics, ...newEpics]);
-        } else {
-          this.epics.set(newEpics);
-        }
+          // Force replace if parameter is set (highest priority)
+          if (forceReplace) {
+            this.epics.set(newEpics);
+          } else if (this.isMobile() && this.currentPage() > 1) {
+            // Only append on mobile when loading more pages
+            this.epics.update((epics) => [...epics, ...newEpics]);
+          } else {
+            // Replace in all other cases (desktop, page 1, etc.)
+            this.epics.set(newEpics);
+          }
 
-        const contentRange = response.headers.get('Content-Range');
-        if (contentRange) {
-          this.totalCount.set(Number(contentRange.split('/')[1]));
-          this.totalPages.set(Math.ceil(this.totalCount() / limit));
-        }
+          const contentRange = response.headers.get('Content-Range');
 
-        this.loading.set(false);
-        this.isLoadingMore.set(false);
-      },
-      error: (err) => {
-        this.error.set('Failed to load epics');
-        this.loading.set(false);
-        this.isLoadingMore.set(false);
-        console.error(err);
-      },
-    });
+          if (contentRange) {
+            this.totalCount.set(Number(contentRange.split('/')[1]));
+            this.totalPages.set(Math.ceil(this.totalCount() / limit));
+          }
+
+          this.loading.set(false);
+          this.isLoadingMore.set(false);
+        },
+        error: (err) => {
+          this.error.set(
+            this.searchTerm()
+              ? 'Failed to search epics'
+              : 'Failed to load epics',
+          );
+          this.loading.set(false);
+          this.isLoadingMore.set(false);
+          this.toastService.error(
+            this.searchTerm()
+              ? 'Failed to search epics'
+              : 'Failed to load epics',
+          );
+        },
+      });
   }
 
   onPageChange(page: number): void {
@@ -181,13 +240,12 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (epic) => {
-          console.log(this.selectedEpic());
           this.selectedEpic.set(epic);
           this.selectedEpicId.set(epicId);
           this.isEpicDetailsOpen.set(true);
         },
         error: (err) => {
-          console.error(err);
+          this.toastService.error('Failed to load epic details');
         },
       });
   }
@@ -206,7 +264,40 @@ export class ProjectEbicsComponent implements OnInit, OnDestroy {
     );
   }
 
+  handleResize = (): void => {
+    const currentlyMobile = window.innerWidth < 768;
+    // If switching from mobile to desktop, reset pagination and clear accumulated items
+    if (this.wasMobile && !currentlyMobile) {
+      // Update isMobile FIRST, before clearing data
+      this.isMobile.set(false);
+      this.setupObserver(); // Disconnect observer if switching to desktop
+
+      // Then clear data and reset pagination
+      this.currentPage.set(1);
+      this.totalPages.set(0);
+      this.totalCount.set(0);
+      this.epics.set([]); // Clear accumulated items from mobile infinite scroll
+      this.isLoadingMore.set(false);
+      this.loading.set(true); // Set loading to true before fetching
+
+      const projectId = this.currentProjectId();
+      if (projectId) {
+        // Use setTimeout to ensure signal updates are processed
+        setTimeout(() => {
+          this.loadEpics(projectId, true); // Pass forceReplace=true
+        }, 50);
+      }
+    } else if (!this.wasMobile && currentlyMobile) {
+      // Switching from desktop to mobile
+      this.isMobile.set(true);
+    } else {
+      this.isMobile.set(currentlyMobile);
+    }
+    this.wasMobile = currentlyMobile;
+  };
+
   ngOnDestroy(): void {
     this.observer?.disconnect();
+    window.removeEventListener('resize', this.handleResize);
   }
 }
