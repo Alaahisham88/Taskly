@@ -29,12 +29,4 @@ export const PROJECT_ROUTES: Routes = [
       ),
     title: 'Edit Project',
   },
-  {
-    path: 'project/:projectId/members',
-    loadComponent: () =>
-      import('./pages/members/members.component').then(
-        (c) => c.MembersComponent,
-      ),
-    title: 'Project Members',
-  },
 ];
