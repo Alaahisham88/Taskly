@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { environment } from '../../../../../environments/environment';
-import { CreateProject, Project, Member } from '../../models/project';
+import { CreateProject, Project } from '../../models/project';
 
 @Injectable({
   providedIn: 'root',
@@ -57,12 +57,6 @@ export class UserApiService {
           Prefer: 'return=representation',
         }),
       },
-    );
-  }
-
-  getProjectMembers(projectId: string): Observable<Member[]> {
-    return this.http.get<Member[]>(
-      `${environment.apiUrl}/rest/v1/get_project_members?project_id=eq.${projectId}`,
     );
   }
 }

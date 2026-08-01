@@ -8,22 +8,22 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
-import { Epic } from '../../../models/Epic';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { EpicsService } from '../../services/epics.service';
-import { UserService } from '../../../projects/services/user.service';
-import {
-  SelectOption,
-  SelectInputComponent,
-} from '../../../../../shared/components/select-input/select-input.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ToastService } from '../../../../../shared/services/toast.service';
-import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
+import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
+import {
+  SelectInputComponent,
+  SelectOption,
+} from '../../../../../shared/components/select-input/select-input.component';
+import { ToastService } from '../../../../../shared/services/toast.service';
+import { Epic } from '../../../models/Epic';
+import { MembersService } from '../../../project members/services/members.service';
+import { TaskDetailsModalComponent } from '../../../project tasks/components/task-details-modal/task-details-modal.component';
 import { Task } from '../../../project tasks/models/Task';
 import { TasksService } from '../../../project tasks/services/tasks.service';
-import { TaskDetailsModalComponent } from '../../../project tasks/components/task-details-modal/task-details-modal.component';
+import { EpicsService } from '../../services/epics.service';
 
 @Component({
   selector: 'app-epic-details-modal',
@@ -40,7 +40,7 @@ import { TaskDetailsModalComponent } from '../../../project tasks/components/tas
   styleUrl: './epic-details-modal.component.scss',
 })
 export class EpicDetailsModalComponent {
-  private readonly userService = inject(UserService);
+  private readonly membersService = inject(MembersService);
   private readonly epicService = inject(EpicsService);
   private readonly tasksService = inject(TasksService);
   private readonly destroyRef = inject(DestroyRef);
@@ -292,7 +292,7 @@ export class EpicDetailsModalComponent {
   }
 
   loadMembers(projectId: string): void {
-    this.userService.getProjectMembers(projectId).subscribe({
+    this.membersService.getProjectMembers(projectId).subscribe({
       next: (members) => {
         this.membersOptions = [
           {

@@ -6,19 +6,19 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
+import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
+import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import {
-  SelectOption,
   SelectInputComponent,
+  SelectOption,
 } from '../../../../../shared/components/select-input/select-input.component';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { futureDateValidator } from '../../../../../shared/validators/future-date.validator';
 import { EpicsService } from '../../../project epics/services/epics.service';
-import { UserService } from '../../../projects/services/user.service';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
-import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
-import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
-import { TasksService } from '../../services/tasks.service';
+import { MembersService } from '../../../project members/services/members.service';
 import { CreateTaskRequest } from '../../models/Task';
+import { TasksService } from '../../services/tasks.service';
 
 @Component({
   selector: 'app-add-task',
@@ -34,7 +34,7 @@ import { CreateTaskRequest } from '../../models/Task';
   styleUrl: './add-task.component.scss',
 })
 export class AddTaskComponent implements OnInit {
-  private readonly userService = inject(UserService);
+  private readonly membersService = inject(MembersService);
   private readonly epicsService = inject(EpicsService);
   private readonly tasksService = inject(TasksService);
   private readonly toastService = inject(ToastService);
@@ -141,7 +141,7 @@ export class AddTaskComponent implements OnInit {
   }
 
   loadMembers(): void {
-    this.userService.getProjectMembers(this.projectId!).subscribe({
+    this.membersService.getProjectMembers(this.projectId!).subscribe({
       next: (members) => {
         this.membersOptions = members.map((member) => ({
           label: member.metadata.name,

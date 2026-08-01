@@ -1,19 +1,19 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
-import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
-import { UserService } from '../../../projects/services/user.service';
-import { ToastService } from '../../../../../shared/services/toast.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
+import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
+import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import {
   SelectInputComponent,
   SelectOption,
 } from '../../../../../shared/components/select-input/select-input.component';
-import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
-import { CreateEpicRequest } from '../../../models/Epic';
-import { EpicsService } from '../../services/epics.service';
+import { ToastComponent } from '../../../../../shared/components/toast/toast.component';
+import { ToastService } from '../../../../../shared/services/toast.service';
 import { futureDateValidator } from '../../../../../shared/validators/future-date.validator';
+import { CreateEpicRequest } from '../../../models/Epic';
+import { MembersService } from '../../../project members/services/members.service';
+import { EpicsService } from '../../services/epics.service';
 
 @Component({
   selector: 'app-add-epic',
@@ -30,7 +30,7 @@ import { futureDateValidator } from '../../../../../shared/validators/future-dat
   styleUrl: './add-epic.component.scss',
 })
 export class AddEpicComponent implements OnInit {
-  private readonly userService = inject(UserService);
+  private readonly membersService = inject(MembersService);
   private readonly epicsService = inject(EpicsService);
   private readonly toastService = inject(ToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -88,7 +88,7 @@ export class AddEpicComponent implements OnInit {
   }
 
   loadMembers(): void {
-    this.userService.getProjectMembers(this.projectId!).subscribe({
+    this.membersService.getProjectMembers(this.projectId!).subscribe({
       next: (members) => {
         this.membersOptions = members.map((member) => ({
           label: member.metadata.name,

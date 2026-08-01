@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import {
   ActivatedRoute,
@@ -5,12 +6,11 @@ import {
   RouterLink,
   RouterLinkActive,
 } from '@angular/router';
-import { UserService } from '../../../projects/services/user.service';
-import { Member } from '../../../models/project';
-import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
-import { ErrorStateComponent } from '../../../../../shared/components/error-state/error-state.component';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
-import { CommonModule } from '@angular/common';
+import { ErrorStateComponent } from '../../../../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
+import { Member } from '../../../models/project';
+import { MembersService } from '../../services/members.service';
 
 @Component({
   selector: 'app-project-members',
@@ -29,7 +29,7 @@ import { CommonModule } from '@angular/common';
 export class ProjectMembersComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly userService = inject(UserService);
+  private readonly membersService = inject(MembersService);
 
   projectId: string = '';
   members: Member[] = [];
@@ -67,7 +67,7 @@ export class ProjectMembersComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.userService.getProjectMembers(this.projectId).subscribe({
+    this.membersService.getProjectMembers(this.projectId).subscribe({
       next: (data) => {
         this.members = data;
         this.loading = false;

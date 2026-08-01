@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
-import { CreateProject, Project, Member } from '../../models/project';
+import { CreateProject, Project } from '../../models/project';
 import { UserApiService } from './user-api.service';
 
 @Injectable({
@@ -25,10 +25,5 @@ export class UserService {
     project: Partial<CreateProject>,
   ): Observable<Project[]> {
     return this.userapiService.updateProject(projectId, project);
-  }
-
-  getProjectMembers(projectId: string): Observable<Member[]> {
-    console.log(projectId);
-    return this.userapiService.getProjectMembers(projectId);
   }
 }
