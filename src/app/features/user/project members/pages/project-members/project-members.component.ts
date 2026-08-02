@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   ActivatedRoute,
   Router,
@@ -11,6 +11,7 @@ import { ErrorStateComponent } from '../../../../../shared/components/error-stat
 import { PageHeaderComponent } from '../../../../../shared/components/page-header/page-header.component';
 import { Member } from '../../../models/project';
 import { MembersService } from '../../services/members.service';
+import { InviteMembersModalComponent } from '../../components/invite-members-modal/invite-members-modal.component';
 
 @Component({
   selector: 'app-project-members',
@@ -22,6 +23,7 @@ import { MembersService } from '../../services/members.service';
     RouterLink,
     RouterLinkActive,
     PageHeaderComponent,
+    InviteMembersModalComponent,
   ],
   templateUrl: './project-members.component.html',
   styleUrl: './project-members.component.scss',
@@ -107,5 +109,15 @@ export class ProjectMembersComponent implements OnInit {
       default:
         return 'bg-gray-100 text-gray-700';
     }
+  }
+
+  readonly isInviteModalOpen = signal(false);
+
+  openInviteModal(): void {
+    this.isInviteModalOpen.set(true);
+  }
+
+  closeInviteModal(): void {
+    this.isInviteModalOpen.set(false);
   }
 }

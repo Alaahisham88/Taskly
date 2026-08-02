@@ -5,6 +5,7 @@
       [breadcrumbs]="headerBreadcrumbs"
     />
     <button
+      (click)="openInviteModal()"
       class="flex items-center gap-2 bg-primary-gradient shadow-card text-white font-medium py-button-y px-button-x rounded-sm cursor-pointer"
     >
       <span class="icon icon-invite w-5 h-3.5"></span>
@@ -118,4 +119,9 @@
       </div>
     </div>
   }
+
+  <app-invite-members-modal
+    [isOpen]="isInviteModalOpen()"
+    (closed)="closeInviteModal()"
+  />
 </section>
