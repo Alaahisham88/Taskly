@@ -1,26 +1,26 @@
-<div class="flex items-start gap-6 overflow-x-scroll">
-    @for (column of statusColumns; track column.status) {
-      <div class="flex flex-col gap-4 min-w-2xs h-full">
-        <!-- Column Header -->
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div
-              class="size-2 rounded-xl"
-              [ngClass]="getStatusIndicatorColor(column.status)"
-            ></div>
-            <h3 class="font-bold text-xs text-grey">{{ column.label }}</h3>
-            <span
-              class="flex items-center justify-center py-0.5 px-1.5 text-[10px] rounded-xs bg-surface-high transition-colors"
-              >{{ column.tasks.length }}</span
-            >
-          </div>
-          <button
-            (click)="onAddTask(column.status)"
-            class="flex items-center justify-center size-6 rounded-lg hover:bg-surface-high"
+<div class="flex items-start h-full gap-6 overflow-x-scroll">
+  @for (column of statusColumns; track column.status) {
+    <div class="flex flex-col gap-4 min-w-2xs h-full">
+      <!-- Column Header -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div
+            class="size-2 rounded-xl"
+            [ngClass]="getStatusIndicatorColor(column.status)"
+          ></div>
+          <h3 class="font-bold text-xs text-grey">{{ column.label }}</h3>
+          <span
+            class="flex items-center justify-center py-0.5 px-1.5 text-[10px] rounded-xs bg-surface-high transition-colors"
+            >{{ column.tasks.length }}</span
           >
-            <span class="icon icon-pluse size-3 text-light-blue"></span>
-          </button>
         </div>
+        <button
+          (click)="onAddTask(column.status)"
+          class="flex items-center justify-center size-6 rounded-lg hover:bg-surface-high"
+        >
+          <span class="icon icon-pluse size-3 text-light-blue"></span>
+        </button>
+      </div>
 
       <button
         (click)="onAddTask(column.status)"
@@ -41,9 +41,7 @@
         } @else if (column.error) {
           <!-- Error State -->
           <div class="flex flex-col items-center justify-center flex-1 gap-2">
-            <div class="text-error text-sm">
-              {{ searchTerm ? 'Failed to search' : 'Failed to load' }}
-            </div>
+            <div class="text-error text-sm">Failed to load</div>
             <button
               (click)="onRetryLoad(column.status)"
               class="text-main text-sm hover:underline"
@@ -52,21 +50,26 @@
             </button>
           </div>
         }
-        <div class="flex flex-col gap-3 flex-1 min-h-[100px]">
-          @if (column.tasks.length === 0 && !searchTerm) {
+        <div
+          class="flex flex-col gap-3 flex-1 min-h-80"
+          cdkDropList
+          [id]="column.status"
+          [cdkDropListData]="column.tasks"
+          [cdkDropListConnectedTo]="connectedDropLists"
+          (cdkDropListDropped)="drop($event)"
+        >
+          @if (column.tasks.length === 0) {
             <!-- Empty State -->
+
             <div class="flex items-center justify-center flex-1">
               <div class="text-extra-grey text-sm">No tasks</div>
             </div>
-          } @else if (column.tasks.length === 0 && searchTerm) {
-            <!-- Search Empty State -->
-            <div class="flex items-center justify-center flex-1">
-              <div class="text-extra-grey text-sm">No tasks found</div>
-            </div>
           } @else {
             <!-- Tasks List -->
+
             @for (task of column.tasks; track task.id) {
               <div
+                cdkDrag
                 (click)="openTaskDetails(task.id)"
                 class="flex flex-col gap-4 rounded-lg p-4 shadow-sm border border-light-grey/10 cursor-pointer hover:bg-surface-low transition-colors"
                 [class.bg-white]="!isTaskDelayed(task.due_date)"
