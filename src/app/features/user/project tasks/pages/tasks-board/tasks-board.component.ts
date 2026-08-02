@@ -14,11 +14,17 @@ import { ToastService } from '../../../../../shared/services/toast.service';
 import { Task, TaskStatus } from '../../models/Task';
 import { TasksService } from '../../services/tasks.service';
 import { TaskDetailsModalComponent } from '../../components/task-details-modal/task-details-modal.component';
+import {
+  DragDropModule,
+  CdkDragDrop,
+  moveItemInArray,
+  transferArrayItem,
+} from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-tasks-board',
   standalone: true,
-  imports: [DatePipe, NgClass, TaskDetailsModalComponent],
+  imports: [DatePipe, NgClass, TaskDetailsModalComponent, DragDropModule],
   templateUrl: './tasks-board.component.html',
   styleUrl: './tasks-board.component.scss',
 })
@@ -395,6 +401,52 @@ export class TasksBoardComponent implements OnInit, OnDestroy {
   closeTaskDetails(): void {
     this.isTaskDetailsOpen.set(false);
     this.selectedTaskId.set(null);
+  }
+
+  connectedDropLists = this.statusColumns.map((column) => column.status);
+
+  drop(event: CdkDragDrop<Task[]>): void {
+    if (event.previousContainer === event.container) {
+      moveItemInArray(
+        event.container.data,
+        event.previousIndex,
+        event.currentIndex,
+      );
+
+      return;
+    }
+
+    const previousContainer = event.previousContainer.data;
+    const currentContainer = event.container.data;
+
+    const previousIndex = event.previousIndex;
+    const currentIndex = event.currentIndex;
+
+    transferArrayItem(
+      previousContainer,
+      currentContainer,
+      previousIndex,
+      currentIndex,
+    );
+
+    const movedTask = event.container.data[currentIndex];
+    const newStatus = event.container.id as TaskStatus;
+
+    this.tasksService.updateTaskStatus(movedTask.id, newStatus).subscribe({
+      next: () => {
+        movedTask.status = newStatus;
+      },
+      error: () => {
+        transferArrayItem(
+          currentContainer,
+          previousContainer,
+          currentIndex,
+          previousIndex,
+        );
+
+        this.toastService.error('Failed to update task status');
+      },
+    });
   }
 
   ngOnDestroy(): void {
