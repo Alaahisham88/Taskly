@@ -48,11 +48,11 @@
 
   <!-- Board View -->
   @if (currentView() === 'board' && projectId) {
-    <app-tasks-board [projectId]="projectId" />
+    <app-tasks-board [projectId]="projectId" [searchTerm]="searchTerm()" />
   }
 
   <!-- List View -->
   @if (currentView() === 'list' && projectId) {
-    <app-tasks-list [projectId]="projectId" />
+    <app-tasks-list [projectId]="projectId" [searchTerm]="searchTerm()" />
   }
 </section>

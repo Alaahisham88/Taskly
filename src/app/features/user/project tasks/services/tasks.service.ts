@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
 import { CreateTaskRequest, Task, TaskStatus } from '../models/Task';
-import { TasksApiService } from './tasks-api.service';
+import { TasksApiService, ProjectTasksQuery } from './tasks-api.service';
 
 @Injectable({
   providedIn: 'root',
@@ -19,25 +19,15 @@ export class TasksService {
   }
 
   getTasksByProjectAndStatus(
-    projectId: string,
-    status: string,
-    limit?: number,
-    offset?: number,
+    query: ProjectTasksQuery,
   ): Observable<HttpResponse<Task[]>> {
-    return this.tasksApiService.getTasksByProjectAndStatus(
-      projectId,
-      status,
-      limit,
-      offset,
-    );
+    return this.tasksApiService.getTasksByProjectAndStatus(query);
   }
 
   getTasksByProject(
-    projectId: string,
-    limit?: number,
-    offset?: number,
+    query: ProjectTasksQuery,
   ): Observable<HttpResponse<Task[]>> {
-    return this.tasksApiService.getTasksByProject(projectId, limit, offset);
+    return this.tasksApiService.getTasksByProject(query);
   }
 
   getTaskById(projectId: string, taskId: string): Observable<Task[]> {

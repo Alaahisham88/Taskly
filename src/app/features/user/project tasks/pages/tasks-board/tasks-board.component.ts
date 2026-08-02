@@ -6,34 +6,32 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  OnChanges,
   signal,
   ViewChild,
+  SimpleChanges,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { Task, TaskStatus } from '../../models/Task';
 import { TasksService } from '../../services/tasks.service';
 import { TaskDetailsModalComponent } from '../../components/task-details-modal/task-details-modal.component';
-import {
-  DragDropModule,
-  CdkDragDrop,
-  moveItemInArray,
-  transferArrayItem,
-} from '@angular/cdk/drag-drop';
+import { ProjectTasksQuery } from '../../services/tasks-api.service';
 
 @Component({
   selector: 'app-tasks-board',
   standalone: true,
-  imports: [DatePipe, NgClass, TaskDetailsModalComponent, DragDropModule],
+  imports: [DatePipe, NgClass, TaskDetailsModalComponent],
   templateUrl: './tasks-board.component.html',
   styleUrl: './tasks-board.component.scss',
 })
-export class TasksBoardComponent implements OnInit, OnDestroy {
+export class TasksBoardComponent implements OnInit, OnChanges, OnDestroy {
   private readonly tasksService = inject(TasksService);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
   @Input() projectId!: string;
+  @Input() searchTerm = '';
 
   statusColumns: {
     status: TaskStatus;
@@ -166,6 +164,11 @@ export class TasksBoardComponent implements OnInit, OnDestroy {
     this.loadAllTasks();
   }
 
+  ngOnChanges(): void {
+    // Reload all tasks when searchTerm changes
+    this.loadAllTasks();
+  }
+
   loadAllTasks(): void {
     this.statusColumns.forEach((column) => {
       column.currentPage = 1;
@@ -188,41 +191,46 @@ export class TasksBoardComponent implements OnInit, OnDestroy {
     }
     column.error = false;
 
-    this.tasksService
-      .getTasksByProjectAndStatus(
-        this.projectId,
-        status,
-        column.pageSize,
-        offset,
-      )
-      .subscribe({
-        next: (response) => {
-          const newTasks = response.body ?? [];
-          const contentRange = response.headers.get('Content-Range');
+    const query: ProjectTasksQuery = {
+      projectId: this.projectId,
+      status: status,
+      limit: column.pageSize,
+      offset: offset,
+      searchTerm: this.searchTerm,
+    };
 
-          if (contentRange) {
-            const totalCount = Number(contentRange.split('/')[1]);
-            column.totalCount = totalCount;
-            column.totalPages = Math.ceil(totalCount / column.pageSize);
-          }
+    this.tasksService.getTasksByProjectAndStatus(query).subscribe({
+      next: (response) => {
+        const newTasks = response.body ?? [];
+        const contentRange = response.headers.get('Content-Range');
 
-          if (isLoadMore) {
-            column.tasks = [...column.tasks, ...newTasks];
-          } else {
-            column.tasks = newTasks;
-          }
+        if (contentRange) {
+          const totalCount = Number(contentRange.split('/')[1]);
+          column.totalCount = totalCount;
+          column.totalPages = Math.ceil(totalCount / column.pageSize);
+        }
 
-          column.loading = false;
-          column.isLoadingMore = false;
-        },
-        error: (err) => {
-          column.loading = false;
-          column.isLoadingMore = false;
-          column.error = true;
-          console.error(`Failed to load tasks for status ${status}:`, err);
-          this.toastService.error(`Failed to load tasks for ${column.label}`);
-        },
-      });
+        if (isLoadMore) {
+          column.tasks = [...column.tasks, ...newTasks];
+        } else {
+          column.tasks = newTasks;
+        }
+
+        column.loading = false;
+        column.isLoadingMore = false;
+      },
+      error: (err) => {
+        column.loading = false;
+        column.isLoadingMore = false;
+        column.error = true;
+        console.error(`Failed to load tasks for status ${status}:`, err);
+        this.toastService.error(
+          this.searchTerm
+            ? 'Failed to search tasks'
+            : `Failed to load tasks for ${column.label}`,
+        );
+      },
+    });
   }
 
   onAddTask(status: TaskStatus): void {
@@ -403,50 +411,8 @@ export class TasksBoardComponent implements OnInit, OnDestroy {
     this.selectedTaskId.set(null);
   }
 
-  connectedDropLists = this.statusColumns.map((column) => column.status);
-
-  drop(event: CdkDragDrop<Task[]>): void {
-    if (event.previousContainer === event.container) {
-      moveItemInArray(
-        event.container.data,
-        event.previousIndex,
-        event.currentIndex,
-      );
-
-      return;
-    }
-
-    const previousContainer = event.previousContainer.data;
-    const currentContainer = event.container.data;
-
-    const previousIndex = event.previousIndex;
-    const currentIndex = event.currentIndex;
-
-    transferArrayItem(
-      previousContainer,
-      currentContainer,
-      previousIndex,
-      currentIndex,
-    );
-
-    const movedTask = event.container.data[currentIndex];
-    const newStatus = event.container.id as TaskStatus;
-
-    this.tasksService.updateTaskStatus(movedTask.id, newStatus).subscribe({
-      next: () => {
-        movedTask.status = newStatus;
-      },
-      error: () => {
-        transferArrayItem(
-          currentContainer,
-          previousContainer,
-          currentIndex,
-          previousIndex,
-        );
-
-        this.toastService.error('Failed to update task status');
-      },
-    });
+  getConnectedDropLists(): Task[][] {
+    return this.statusColumns.map((c) => c.tasks);
   }
 
   ngOnDestroy(): void {
