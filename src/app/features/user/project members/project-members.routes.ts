@@ -8,4 +8,12 @@ export const PROJECT_MEMBERS_ROUTES: Routes = [
       ),
     title: 'Project Members',
   },
+
+  {
+    path: 'invite',
+    loadComponent: () =>
+      import('./pages/accept-invitation/accept-invitation.component').then(
+        (m) => m.AcceptInvitationComponent,
+      ),
+  },
 ];
