@@ -1,0 +1,60 @@
+<app-modal
+  [isOpen]="isOpen()"
+  (closed)="close()"
+  width="max-w-[448px]"
+  height="max-h-[385px]"
+>
+  <div class="p-8 pb-0 flex flex-col gap-2">
+    <div class="flex items-center justify-between">
+      <div
+        class="flex items-center justify-center w-12 h-12 rounded-lg bg-surface-low"
+      >
+        <span class="icon icon-inviteSolid w-5.5 h-4 text-main"></span>
+      </div>
+      <button
+        type="button"
+        (click)="close()"
+        class="absolute top-6 right-6 flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+      >
+        <span class="icon icon-close size-3.5"></span>
+      </button>
+    </div>
+    <h2 class="text-2xl text-dark-grey font-bold tracking-tighter">
+      Invite Team Member
+    </h2>
+    <p class="text-extra-grey text-sm">
+      Send an invitation to join the Architectural Studio workspace.
+    </p>
+  </div>
+  <form class="p-8 pt-6" [formGroup]="inviteForm">
+    <div class="flex flex-col gap-2">
+      <label for="email" class="form-label">Email</label>
+      <app-form-input
+        id="email"
+        name="email"
+        type="email"
+        placeholder="Enter email address"
+        autocomplete="email"
+        [control]="inviteForm.controls.email"
+      >
+      </app-form-input>
+    </div>
+  </form>
+  <div class="p-8 pt-2 flex justify-end gap-3">
+    <button
+      class="py-3.5 h-12 w-full text-extra-grey cursor-pointer"
+      (click)="close()"
+      type="button"
+    >
+      Cancel
+    </button>
+    <button
+      (click)="inviteMember()"
+      class="py-3.5 h-12 bg-primary-gradient text-white rounded-xs w-full cursor-pointer"
+      [disabled]="inviteForm.invalid || isLoading()"
+      type="button"
+    >
+      Send Invitation
+    </button>
+  </div>
+</app-modal>

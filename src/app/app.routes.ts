@@ -10,6 +10,14 @@ export const routes: Routes = [
     canActivate: [isLoggedInGuard],
   },
   {
+    path: 'invite',
+    loadComponent: () =>
+      import('./features/user/project members/pages/accept-invitation/accept-invitation.component').then(
+        (m) => m.AcceptInvitationComponent,
+      ),
+    canActivate: [loggedInCheckGuard],
+  },
+  {
     path: '',
     loadChildren: () =>
       import('./features/user/user.routes').then((m) => m.USER_ROUTES),

@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AUTH_CONSTANTS } from '../../../../core/constants/auth.constants';
 import {
   AlertComponent,
@@ -27,6 +27,7 @@ export class LogInComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly authAPIsService = inject(AuthAPIsService);
+  private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   message = signal<AlertMessage | null>(null);
@@ -59,7 +60,13 @@ export class LogInComponent {
             type: 'success',
             text: 'Log In Successfuly',
           });
-          this.router.navigate([AUTH_CONSTANTS.ROUTES.PROJECT]);
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+          if (returnUrl) {
+            this.router.navigateByUrl(returnUrl);
+          } else {
+            this.router.navigate([AUTH_CONSTANTS.ROUTES.PROJECT]);
+          }
         },
         error: (err) => {
           if (err.error.code === 'invalid_credentials') {
