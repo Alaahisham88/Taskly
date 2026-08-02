@@ -116,6 +116,9 @@ body{
 .icon-invite {
   @include icon('/assets/icons/invite.svg');
 }
+.icon-inviteSolid {
+  @include icon('/assets/icons/inviteSolid.svg');
+}
 .icon-pluse {
   @include icon('/assets/icons/pluse.svg');
 }
