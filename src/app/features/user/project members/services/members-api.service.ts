@@ -3,7 +3,10 @@ import { environment } from '../../../../../environments/environment';
 import { Member } from '../../models/project';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { InviteMemberRequest } from '../models/members';
+import {
+  AcceptInvitationRequest,
+  InviteMemberRequest,
+} from '../models/members';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +23,13 @@ export class MembersApiService {
   inviteMember(body: InviteMemberRequest): Observable<void> {
     return this.http.post<void>(
       `${environment.apiUrl}/rest/v1/rpc/invite_member`,
+      body,
+    );
+  }
+
+  acceptInvitation(body: AcceptInvitationRequest): Observable<void> {
+    return this.http.post<void>(
+      `${environment.apiUrl}/rest/v1/rpc/accept_invitation`,
       body,
     );
   }

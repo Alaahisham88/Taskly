@@ -21,3 +21,7 @@ export interface InviteMemberRequest {
   p_app_url: string;
   p_base_url: string;
 }
+
+export interface AcceptInvitationRequest {
+  p_token: string;
+}
