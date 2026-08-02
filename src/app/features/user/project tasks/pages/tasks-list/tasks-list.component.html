@@ -18,15 +18,25 @@
     } @else if (listError()) {
       <!-- Error State -->
       <div class="flex items-center justify-center py-12">
-        <div class="text-error text-sm">Failed to load tasks</div>
+        <div class="text-error text-sm">
+          {{ searchTerm ? 'Failed to search tasks' : 'Failed to load tasks' }}
+        </div>
       </div>
-    } @else if (listTasks().length === 0) {
+    } @else if (listTasks().length === 0 && !searchTerm) {
       <!-- Empty State -->
       <app-empty-state
         title="No tasks in this project yet."
         description="Start by creating your first task to track your project progress."
         buttonText="Create First Task"
         [buttonLink]="['/project', projectId, 'tasks', 'new']"
+      />
+    } @else if (listTasks().length === 0 && searchTerm) {
+      <!-- Search Empty State -->
+      <app-empty-state
+        [button]="false"
+        [img]="false"
+        title="No tasks found matching your search."
+        description="Try using a different keyword or clear the search to view all project tasks."
       />
     } @else {
       <!-- Task Cards -->
@@ -125,15 +135,25 @@
     } @else if (listError()) {
       <!-- Error State -->
       <div class="flex items-center justify-center py-12">
-        <div class="text-error text-sm">Failed to load tasks</div>
+        <div class="text-error text-sm">
+          {{ searchTerm ? 'Failed to search tasks' : 'Failed to load tasks' }}
+        </div>
       </div>
-    } @else if (listTasks().length === 0) {
+    } @else if (listTasks().length === 0 && !searchTerm) {
       <!-- Empty State -->
       <app-empty-state
         title="No tasks in this project yet."
         description="Start by creating your first task to track your project progress."
         buttonText="Create First Task"
         [buttonLink]="['/project', projectId, 'tasks', 'new']"
+      />
+    } @else if (listTasks().length === 0 && searchTerm) {
+      <!-- Search Empty State -->
+      <app-empty-state
+        [button]="false"
+        [img]="false"
+        title="No tasks found matching your search."
+        description="Try using a different keyword or clear the search to view all project tasks."
       />
     } @else {
       <!-- Tasks Table -->

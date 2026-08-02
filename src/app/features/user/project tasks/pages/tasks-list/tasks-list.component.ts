@@ -1,5 +1,5 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, Input, OnDestroy, OnInit, OnChanges, signal, ViewChild, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
@@ -8,6 +8,7 @@ import { Task } from '../../models/Task';
 import { TasksService } from '../../services/tasks.service';
 import { fromEvent } from 'rxjs';
 import { TaskDetailsModalComponent } from '../../components/task-details-modal/task-details-modal.component';
+import { ProjectTasksQuery } from '../../services/tasks-api.service';
 
 @Component({
   selector: 'app-tasks-list',
@@ -16,12 +17,13 @@ import { TaskDetailsModalComponent } from '../../components/task-details-modal/t
   templateUrl: './tasks-list.component.html',
   styleUrl: './tasks-list.component.scss'
 })
-export class TasksListComponent implements OnInit, OnDestroy {
+export class TasksListComponent implements OnInit, OnChanges, OnDestroy {
   private readonly tasksService = inject(TasksService);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
   @Input() projectId!: string;
+  @Input() searchTerm = '';
 
   listTasks = signal<Task[]>([]);
   listLoading = signal(true);
@@ -47,6 +49,12 @@ export class TasksListComponent implements OnInit, OnDestroy {
     this.loadListTasks();
   }
 
+  ngOnChanges(): void {
+    // Reload tasks when searchTerm changes
+    this.listCurrentPage.set(1);
+    this.loadListTasks();
+  }
+
   loadListTasks(isLoadMore: boolean = false): void {
     if (!this.projectId) return;
 
@@ -59,8 +67,15 @@ export class TasksListComponent implements OnInit, OnDestroy {
 
     const offset = (this.listCurrentPage() - 1) * this.listPageSize;
 
+    const query: ProjectTasksQuery = {
+      projectId: this.projectId,
+      limit: this.listPageSize,
+      offset: offset,
+      searchTerm: this.searchTerm,
+    };
+
     this.tasksService
-      .getTasksByProject(this.projectId, this.listPageSize, offset)
+      .getTasksByProject(query)
       .subscribe({
         next: (response) => {
           const tasks = response.body ?? [];
@@ -82,7 +97,9 @@ export class TasksListComponent implements OnInit, OnDestroy {
         error: (err) => {
           this.listLoading.set(false);
           this.listError.set(true);
-          this.toastService.error('Failed to load tasks');
+          this.toastService.error(
+            this.searchTerm ? 'Failed to search tasks' : 'Failed to load tasks',
+          );
         },
       });
   }
