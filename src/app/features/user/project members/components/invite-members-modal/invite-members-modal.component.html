@@ -49,8 +49,9 @@
       Cancel
     </button>
     <button
+      (click)="inviteMember()"
       class="py-3.5 h-12 bg-primary-gradient text-white rounded-xs w-full cursor-pointer"
-      [disabled]="inviteForm.invalid"
+      [disabled]="false"
       type="button"
     >
       Send Invitation

@@ -11,7 +11,6 @@ export class MembersService {
   private readonly membersApiService = inject(MembersApiService);
 
   getProjectMembers(projectId: string): Observable<Member[]> {
-    console.log(projectId);
     return this.membersApiService.getProjectMembers(projectId);
   }
 
