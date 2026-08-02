@@ -14,6 +14,7 @@ import { BreadCrumbComponent } from '../../../../../shared/components/bread-crum
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TasksBoardComponent } from '../tasks-board/tasks-board.component';
 import { TasksListComponent } from '../tasks-list/tasks-list.component';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
   selector: 'app-project-tasks',
@@ -39,6 +40,7 @@ export class ProjectTasksComponent implements OnInit {
 
   projectId: string | null = null;
   project = signal<Project | null>(null);
+  searchTerm = signal('');
 
   searchControl = new FormControl<string>('', { nonNullable: true });
   viewControl = new FormControl<'board' | 'list'>('board', {
@@ -83,6 +85,18 @@ export class ProjectTasksComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((newView) => {
         this.onViewChange(newView);
+      });
+
+    // Subscribe to search control changes
+    this.searchControl.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((value) => {
+        const searchTerm = value.trim();
+        this.searchTerm.set(searchTerm);
       });
 
     if (this.projectId) {
