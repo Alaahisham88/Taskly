@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { ModalComponent } from '../../../../../shared/components/modal/modal.component';
 import { FormInputComponent } from '../../../../../shared/components/form-input/form-input.component';
 import {
@@ -10,6 +10,7 @@ import {
 import { MembersService } from '../../services/members.service';
 import { environment } from '../../../../../../environments/environment';
 import { ToastService } from '../../../../../shared/services/toast.service';
+import { finalize } from 'rxjs/internal/operators/finalize';
 @Component({
   selector: 'app-invite-members-modal',
   standalone: true,
@@ -23,10 +24,13 @@ export class InviteMembersModalComponent {
   isOpen = input.required<boolean>();
 
   closed = output<void>();
+  isLoading = signal(false);
 
   projectId = input.required<string>();
 
-  close() {
+  close(): void {
+    this.inviteForm.reset();
+    this.isLoading.set(false);
     this.closed.emit();
   }
 
@@ -47,6 +51,12 @@ export class InviteMembersModalComponent {
       return;
     }
 
+    if (this.isLoading()) {
+      return;
+    }
+
+    this.isLoading.set(true);
+
     this.membersService
       .inviteMember({
         p_email: email,
@@ -54,6 +64,7 @@ export class InviteMembersModalComponent {
         p_app_url: window.location.origin,
         p_base_url: environment.apiUrl,
       })
+      .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: () => {
           this.toastService.success('Invitation sent successfully.');

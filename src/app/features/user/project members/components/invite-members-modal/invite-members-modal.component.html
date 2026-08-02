@@ -51,7 +51,7 @@
     <button
       (click)="inviteMember()"
       class="py-3.5 h-12 bg-primary-gradient text-white rounded-xs w-full cursor-pointer"
-      [disabled]="false"
+      [disabled]="inviteForm.invalid || isLoading()"
       type="button"
     >
       Send Invitation
