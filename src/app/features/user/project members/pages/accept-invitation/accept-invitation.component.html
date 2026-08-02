@@ -1,1 +1,35 @@
-<p>accept-invitation works!</p>
+<section class="accept-invitation-page">
+  <div class="px-6">
+    <div class="flex flex-col items-center justify-center gap-12">
+      <app-logo />
+      <div class="Main-Invitation-Card">
+        <div
+          class="text-center w-full m-auto flex flex-col items-center justify-center gap-6"
+        >
+          <div
+            class="flex items-center gap-2 bg-surface-low px-3 py-1 rounded-xl"
+          >
+            <span class="icon icon-invitation w-4 h-4 text-label-grey"></span>
+            <span
+              class="uppercase tracking-wider font-bold text-[11px] text-label-grey"
+            >
+              new project invitation
+            </span>
+          </div>
+          <p class="font-semibold text-3xl text-dark-grey tracking-tighter">
+            You've been invited to join a new project.
+          </p>
+
+          <button
+            class="bg-primary-gradient w-full text-white py-4 px-6 rounded-xs"
+            type="button"
+            (click)="acceptInvitation()"
+            [disabled]="isLoading()"
+          >
+            {{ isLoading() ? 'Accepting...' : 'Accept Invitation' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
