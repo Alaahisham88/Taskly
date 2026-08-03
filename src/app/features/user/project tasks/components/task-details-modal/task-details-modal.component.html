@@ -16,7 +16,7 @@
               >{{ task()?.task_id }}</span
             >
             <!-- Epic ID -->
-            @if (task()?.epic) {
+            <!-- @if (task()?.epic) {
               <div
                 class="flex items-center gap-1.5 p-2 rounded-lg border border-surface-high"
               >
@@ -28,11 +28,32 @@
                   <span class="icon icon-Vector w-2.5 h-1.5"></span>
                 </div>
               </div>
-            }
+            } -->
+
+            <div
+              class="flex items-center gap-1.5 p-2 pr-0 border border-surface-high rounded-lg shadow-none"
+            >
+              <span class="icon icon-layers size-3 text-label-grey"></span>
+
+              <app-select-input
+                [control]="epicControl"
+                [options]="epicsOptions"
+                placeholder="Select epic"
+                [showErrors]="false"
+                leftIcon="icon-layers"
+                rightIcon="icon-Vector"
+                inputClass="bg-white "
+              />
+            </div>
           </div>
         </div>
 
-        <h2 class="text-2xl font-bold text-dark-grey">{{ task()?.title }}</h2>
+        <input
+          type="text"
+          [formControl]="titleControl"
+          (blur)="updateTitle()"
+          class="w-full rounded-xl border border-surface-high p-3 text-2xl font-bold outline-none focus:border-main"
+        />
       </div>
 
       <!-- Task Details -->
@@ -41,9 +62,20 @@
         <div
           class="p-3 border border-surface-high rounded-xl min-h-[clamp(16rem,35vh,30rem)]"
         >
-          <p class="whitespace-pre-wrap text-sm text-dark-grey">
-            {{ task()?.description || 'No description provided' }}
-          </p>
+          @if (!isEditingDescription()) {
+            <div class="cursor-text" (click)="isEditingDescription.set(true)">
+              <p class="whitespace-pre-wrap text-sm text-dark-grey">
+                {{ task()?.description || 'No description provided' }}
+              </p>
+            </div>
+          } @else {
+            <textarea
+              [formControl]="descriptionControl"
+              (blur)="finishEditDescription()"
+              class="w-full resize-none border-none outline-none bg-transparent text-sm text-dark-grey"
+              rows="8"
+            ></textarea>
+          }
         </div>
       </div>
 
@@ -91,7 +123,7 @@
               class="text-xs text-label-grey font-bold uppercase tracking-wide"
               >Status</span
             >
-            <div
+            <!-- <div
               class="flex items-center justify-between px-4 py-2.5 w-full rounded-xs text-[11px] font-bold"
               [ngClass]="getStatusColor(task()?.status || '')"
             >
@@ -100,7 +132,14 @@
               </span>
 
               <span class="icon icon-Vector w-2.5 h-1.5"></span>
-            </div>
+            </div> -->
+            <app-select-input
+              [control]="statusControl"
+              [options]="statusOptions"
+              [statusClass]="getStatusColor(statusControl.value ?? '')"
+              [showErrors]="false"
+              [inputClass]="'px-4 py-2.5 w-full rounded-xs text-[11px] font-bold'"
+            />
           </div>
 
           <div class="flex flex-col gap-6">
@@ -110,26 +149,37 @@
                 class="text-xs text-label-grey font-bold uppercase tracking-wide"
                 >Assignee</span
               >
-              <div
-                class="flex items-center justify-between p-2 border border-surface-high rounded-lg bg-white"
-              >
-                <div class="flex items-center gap-2">
-                  @if (task()?.assignee) {
-                    <div
-                      class="bg-main flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
-                    >
-                      {{ getInitials(task()?.assignee?.name) }}
-                    </div>
-                    <p class="text-sm text-dark-grey font-semibold">
-                      {{ task()?.assignee?.name }}
-                    </p>
-                  } @else {
-                    <p class="text-sm text-label-grey">Unassigned</p>
-                  }
-                </div>
+              @if (!isEditingAssignee()) {
+                <div
+                  class="flex items-center justify-between p-2 border border-surface-high rounded-lg bg-white cursor-pointer"
+                  (click)="isEditingAssignee.set(true)"
+                >
+                  <div class="flex items-center gap-2">
+                    @if (task()?.assignee) {
+                      <div
+                        class="bg-main flex size-6 items-center justify-center rounded-xl text-[10px] font-bold text-white"
+                      >
+                        {{ getInitials(task()?.assignee?.name) }}
+                      </div>
 
-                <span class="icon icon-Vector w-2.5 h-1.5"></span>
-              </div>
+                      <p class="text-sm text-dark-grey font-semibold">
+                        {{ task()?.assignee?.name }}
+                      </p>
+                    } @else {
+                      <p class="text-sm text-label-grey">Unassigned</p>
+                    }
+                  </div>
+
+                  <span class="icon icon-Vector w-2.5 h-1.5"></span>
+                </div>
+              } @else {
+                <app-select-input
+                  [control]="assigneeControl"
+                  [options]="membersOptions"
+                  placeholder="Select assignee"
+                  [showErrors]="false"
+                />
+              }
             </div>
 
             <!-- Reporter -->
@@ -157,22 +207,16 @@
               <span class="text-xs text-label-grey font-bold tracking-wide"
                 >Due Date</span
               >
-              <div
-                class="flex items-center justify-between p-2 border border-surface-high rounded-lg bg-white"
-              >
-                <div class="flex items-center gap-2">
-                  <span class="icon icon-clender size-3 text-label-grey"></span>
-                  <p class="text-sm text-dark-grey">
-                    @if (task()?.due_date) {
-                      {{ task()?.due_date | date: 'MMM dd, yyyy' }}
-                    } @else {
-                      -
-                    }
-                  </p>
-                </div>
 
-                <span class="icon icon-Vector w-2.5 h-1.5"></span>
-              </div>
+              <app-date-input
+                [control]="dueDateControl"
+                [showErrors]="false"
+                calendarIcon="icon-clender"
+                iconPosition="left"
+                arrowIcon="icon-Vector"
+                arrowIconPosition="right"
+                inputClass="bg-white border border-surface-high rounded-lg px-3 py-2 shadow-none w-full"
+              />
             </div>
 
             <!-- Created At -->

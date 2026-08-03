@@ -26,4 +26,6 @@ export class SelectInputComponent {
   showErrors = input(true);
   prifixIcon = input(false);
   view = input<'board' | 'list'>();
+
+  statusClass = input('');
 }
