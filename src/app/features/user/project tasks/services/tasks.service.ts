@@ -1,7 +1,12 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
-import { CreateTaskRequest, Task, TaskStatus } from '../models/Task';
+import {
+  CreateTaskRequest,
+  Task,
+  TaskStatus,
+  UpdateTaskRequest,
+} from '../models/Task';
 import { TasksApiService, ProjectTasksQuery } from './tasks-api.service';
 
 @Injectable({
@@ -36,5 +41,11 @@ export class TasksService {
 
   updateTaskStatus(taskId: string, status: TaskStatus): Observable<void> {
     return this.tasksApiService.updateTaskStatus(taskId, status);
+  }
+
+  updateTask(taskId: string, body: UpdateTaskRequest): Observable<Task | null> {
+    return this.tasksApiService
+      .updateTask(taskId, body)
+      .pipe(map((tasks) => tasks[0] ?? null));
   }
 }

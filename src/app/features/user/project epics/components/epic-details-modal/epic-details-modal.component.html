@@ -217,6 +217,7 @@
       [projectId]="epic()?.project_id"
       [taskId]="selectedTaskId()"
       (closed)="closeTaskDetails()"
+      (updated)="onTaskUpdated($event)"
     />
   </div>
 </app-modal>

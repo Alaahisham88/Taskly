@@ -372,7 +372,7 @@ export class TasksBoardComponent implements OnInit, OnChanges, OnDestroy {
     return statusColors[status] || 'bg-gray-500';
   }
 
-  isTaskDelayed(dueDate: string): boolean {
+  isTaskDelayed(dueDate: string | null): boolean {
     if (!dueDate) return false;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -460,6 +460,23 @@ export class TasksBoardComponent implements OnInit, OnChanges, OnDestroy {
 
         this.toastService.error('Failed to update task status');
       },
+    });
+  }
+
+  onTaskUpdated(updatedTask: Task): void {
+    this.statusColumns = this.statusColumns.map((column) => {
+      // شيل التاسك من أي عمود موجود فيه
+      const tasks = column.tasks.filter((task) => task.id !== updatedTask.id);
+
+      // لو ده العمود الجديد ضيفه
+      if (column.status === updatedTask.status) {
+        tasks.unshift(updatedTask);
+      }
+
+      return {
+        ...column,
+        tasks,
+      };
     });
   }
 

@@ -10,27 +10,27 @@ export type TaskStatus =
 
 export interface CreateTaskRequest {
   project_id: string;
-  epic_id?: string;
+  epic_id?: string | null;
   title: string;
-  description?: string;
-  assignee_id?: string;
-  due_date?: string;
+  description?: string | null;
+  assignee_id?: string | null;
+  due_date?: string | null;
   status?: TaskStatus;
 }
 
 export interface Task {
   id: string;
   project_id: string;
-  epic_id: string;
+  epic_id: string | null;
   title: string;
-  description: string;
-  status: string;
+  description: string | null;
+  status: TaskStatus;
   created_at: string;
-  due_date: string;
+  due_date: string | null;
   task_id: string;
-  epic: Epic;
+  epic: Epic | null;
   created_by: CreatedBy;
-  assignee?: Assignee;
+  assignee: Assignee | null;
 }
 
 export interface Epic {
@@ -51,4 +51,13 @@ export interface Assignee {
   name: string;
   email: string;
   department: string;
+}
+
+export interface UpdateTaskRequest {
+  title?: string;
+  description?: string | null;
+  assignee_id?: string | null;
+  epic_id?: string | null;
+  due_date?: string | null;
+  status?: TaskStatus;
 }

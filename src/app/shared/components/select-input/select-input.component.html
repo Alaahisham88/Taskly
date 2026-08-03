@@ -8,10 +8,11 @@
   <select
     [formControl]="control()"
     class="appearance-none block w-full focus:outline-none"
-    [ngClass]="
+    [ngClass]="[
       inputClass() ||
-      'bg-surface-high rounded-sm shadow-sm mt-1 pl-4 pr-10 py-3.5 focus:shadow-md focus:shadow-main/44'
-    "
+        'bg-surface-high rounded-sm shadow-sm mt-1 pl-4 pr-10 py-3.5 focus:shadow-md focus:shadow-main/44',
+      statusClass(),
+    ]"
   >
     <option value="" disabled>
       {{ placeholder() }}
