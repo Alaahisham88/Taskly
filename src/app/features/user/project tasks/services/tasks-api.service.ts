@@ -7,7 +7,12 @@ import {
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment.development';
-import { CreateTaskRequest, Task, TaskStatus } from '../models/Task';
+import {
+  CreateTaskRequest,
+  Task,
+  TaskStatus,
+  UpdateTaskRequest,
+} from '../models/Task';
 
 export interface ProjectTasksQuery {
   projectId: string;
@@ -100,6 +105,18 @@ export class TasksApiService {
     return this.http.patch<void>(
       `${environment.apiUrl}/rest/v1/tasks?id=eq.${taskId}`,
       { status },
+    );
+  }
+
+  updateTask(taskId: string, body: UpdateTaskRequest): Observable<Task[]> {
+    return this.http.patch<Task[]>(
+      `${environment.apiUrl}/rest/v1/tasks?id=eq.${taskId}`,
+      body,
+      {
+        headers: new HttpHeaders({
+          Prefer: 'return=representation',
+        }),
+      },
     );
   }
 }

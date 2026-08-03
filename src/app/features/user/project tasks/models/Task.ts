@@ -52,3 +52,12 @@ export interface Assignee {
   email: string;
   department: string;
 }
+
+export interface UpdateTaskRequest {
+  title?: string;
+  description?: string | null;
+  assignee_id?: string | null;
+  epic_id?: string | null;
+  due_date?: string | null;
+  status?: TaskStatus;
+}
