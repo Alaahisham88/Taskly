@@ -391,4 +391,10 @@ export class EpicDetailsModalComponent {
 
     this.close();
   }
+
+  onTaskUpdated(updatedTask: Task): void {
+    this.tasks.update((tasks) =>
+      tasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+    );
+  }
 }

@@ -1,5 +1,16 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, ElementRef, inject, Input, OnDestroy, OnInit, OnChanges, signal, ViewChild, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  OnChanges,
+  signal,
+  ViewChild,
+  SimpleChanges,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state.component';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
@@ -13,9 +24,15 @@ import { ProjectTasksQuery } from '../../services/tasks-api.service';
 @Component({
   selector: 'app-tasks-list',
   standalone: true,
-  imports: [DatePipe, NgClass, EmptyStateComponent, PaginationComponent, TaskDetailsModalComponent],
+  imports: [
+    DatePipe,
+    NgClass,
+    EmptyStateComponent,
+    PaginationComponent,
+    TaskDetailsModalComponent,
+  ],
   templateUrl: './tasks-list.component.html',
-  styleUrl: './tasks-list.component.scss'
+  styleUrl: './tasks-list.component.scss',
 })
 export class TasksListComponent implements OnInit, OnChanges, OnDestroy {
   private readonly tasksService = inject(TasksService);
@@ -37,7 +54,8 @@ export class TasksListComponent implements OnInit, OnChanges, OnDestroy {
 
   mobileObserver: IntersectionObserver | null = null;
 
-  @ViewChild('mobileLoadMoreTrigger') mobileLoadMoreTrigger!: ElementRef<HTMLDivElement>;
+  @ViewChild('mobileLoadMoreTrigger')
+  mobileLoadMoreTrigger!: ElementRef<HTMLDivElement>;
 
   isTaskDetailsOpen = signal(false);
   selectedTaskId = signal<string | null>(null);
@@ -74,34 +92,35 @@ export class TasksListComponent implements OnInit, OnChanges, OnDestroy {
       searchTerm: this.searchTerm,
     };
 
-    this.tasksService
-      .getTasksByProject(query)
-      .subscribe({
-        next: (response) => {
-          const tasks = response.body ?? [];
-          const contentRange = response.headers.get('Content-Range');
+    this.tasksService.getTasksByProject(query).subscribe({
+      next: (response) => {
+        const tasks = response.body ?? [];
+        const contentRange = response.headers.get('Content-Range');
 
-          if (contentRange) {
-            const totalCount = Number(contentRange.split('/')[1]);
-            this.listTotalCount.set(totalCount);
-            this.listTotalPages.set(Math.ceil(totalCount / this.listPageSize));
-          }
+        if (contentRange) {
+          const totalCount = Number(contentRange.split('/')[1]);
+          this.listTotalCount.set(totalCount);
+          this.listTotalPages.set(Math.ceil(totalCount / this.listPageSize));
+        }
 
-          if (isLoadMore) {
-            this.listTasks.update((existingTasks) => [...existingTasks, ...tasks]);
-          } else {
-            this.listTasks.set(tasks);
-          }
-          this.listLoading.set(false);
-        },
-        error: (err) => {
-          this.listLoading.set(false);
-          this.listError.set(true);
-          this.toastService.error(
-            this.searchTerm ? 'Failed to search tasks' : 'Failed to load tasks',
-          );
-        },
-      });
+        if (isLoadMore) {
+          this.listTasks.update((existingTasks) => [
+            ...existingTasks,
+            ...tasks,
+          ]);
+        } else {
+          this.listTasks.set(tasks);
+        }
+        this.listLoading.set(false);
+      },
+      error: (err) => {
+        this.listLoading.set(false);
+        this.listError.set(true);
+        this.toastService.error(
+          this.searchTerm ? 'Failed to search tasks' : 'Failed to load tasks',
+        );
+      },
+    });
   }
 
   loadListTasksPage(page: number): void {
@@ -118,21 +137,26 @@ export class TasksListComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   @ViewChild('mobileLoadMoreTrigger')
-  set mobileLoadMoreTriggerRef(element: ElementRef<HTMLDivElement> | undefined) {
+  set mobileLoadMoreTriggerRef(
+    element: ElementRef<HTMLDivElement> | undefined,
+  ) {
     if (!element) return;
 
     if (this.mobileObserver) {
       this.mobileObserver.disconnect();
     }
 
-    this.mobileObserver = new IntersectionObserver((entries) => {
-      if (
-        entries[0].isIntersecting &&
-        this.listCurrentPage() < this.listTotalPages()
-      ) {
-        this.loadMoreListTasks();
-      }
-    }, { threshold: 0.1 });
+    this.mobileObserver = new IntersectionObserver(
+      (entries) => {
+        if (
+          entries[0].isIntersecting &&
+          this.listCurrentPage() < this.listTotalPages()
+        ) {
+          this.loadMoreListTasks();
+        }
+      },
+      { threshold: 0.1 },
+    );
 
     this.mobileObserver.observe(element.nativeElement);
   }
@@ -194,6 +218,12 @@ export class TasksListComponent implements OnInit, OnChanges, OnDestroy {
   closeTaskDetails(): void {
     this.isTaskDetailsOpen.set(false);
     this.selectedTaskId.set(null);
+  }
+
+  onTaskUpdated(updatedTask: Task): void {
+    this.listTasks.update((tasks) =>
+      tasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+    );
   }
 
   ngOnDestroy(): void {

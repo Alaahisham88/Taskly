@@ -463,6 +463,15 @@ export class TasksBoardComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  onTaskUpdated(updatedTask: Task): void {
+    this.statusColumns = this.statusColumns.map((column) => ({
+      ...column,
+      tasks: column.tasks.map((task) =>
+        task.id === updatedTask.id ? updatedTask : task,
+      ),
+    }));
+  }
+
   ngOnDestroy(): void {
     this.boardColumnObservers.forEach((observer) => observer.disconnect());
   }
