@@ -464,12 +464,20 @@ export class TasksBoardComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onTaskUpdated(updatedTask: Task): void {
-    this.statusColumns = this.statusColumns.map((column) => ({
-      ...column,
-      tasks: column.tasks.map((task) =>
-        task.id === updatedTask.id ? updatedTask : task,
-      ),
-    }));
+    this.statusColumns = this.statusColumns.map((column) => {
+      // شيل التاسك من أي عمود موجود فيه
+      const tasks = column.tasks.filter((task) => task.id !== updatedTask.id);
+
+      // لو ده العمود الجديد ضيفه
+      if (column.status === updatedTask.status) {
+        tasks.unshift(updatedTask);
+      }
+
+      return {
+        ...column,
+        tasks,
+      };
+    });
   }
 
   ngOnDestroy(): void {
