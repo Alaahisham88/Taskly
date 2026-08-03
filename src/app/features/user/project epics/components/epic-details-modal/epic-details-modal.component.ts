@@ -372,7 +372,7 @@ export class EpicDetailsModalComponent {
     });
   }
 
-  formatDate(dateString: string): string {
+  formatDate(dateString: string | null): string {
     if (!dateString) return '';
     const date = new Date(dateString);
     const day = date.getDate();
@@ -394,7 +394,14 @@ export class EpicDetailsModalComponent {
 
   onTaskUpdated(updatedTask: Task): void {
     this.tasks.update((tasks) =>
-      tasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+      tasks.map((task) =>
+        task.id === updatedTask.id
+          ? {
+              ...updatedTask,
+              due_date: updatedTask.due_date ?? '',
+            }
+          : task,
+      ),
     );
   }
 }

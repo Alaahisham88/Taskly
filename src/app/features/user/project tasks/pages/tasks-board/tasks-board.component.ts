@@ -372,7 +372,7 @@ export class TasksBoardComponent implements OnInit, OnChanges, OnDestroy {
     return statusColors[status] || 'bg-gray-500';
   }
 
-  isTaskDelayed(dueDate: string): boolean {
+  isTaskDelayed(dueDate: string | null): boolean {
     if (!dueDate) return false;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
